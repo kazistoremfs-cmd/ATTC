@@ -81,21 +81,21 @@ export const InquiryForm: React.FC<InquiryFormProps> = ({
   };
 
   return (
-    <section id="contact" className="py-20 bg-[#071321] text-white overflow-hidden w-full max-w-full">
+    <section id="contact" className="py-10 sm:py-20 bg-[#071321] text-white overflow-hidden w-full max-w-full">
       <div className="max-w-7xl mx-auto px-4 sm:px-6">
         
         {/* Section Header */}
-        <div className="max-w-3xl mb-12">
-          <div className="flex items-center gap-3 mb-2">
-            <span className="w-8 h-0.5 bg-[#E59E24]" />
-            <span className="text-xs font-bold tracking-widest text-[#E59E24] uppercase">
+        <div className="max-w-3xl mb-5 sm:mb-12">
+          <div className="flex items-center gap-2.5 mb-1.5 sm:mb-2">
+            <span className="w-6 sm:w-8 h-0.5 bg-[#E59E24]" />
+            <span className="text-[11px] sm:text-xs font-bold tracking-widest text-[#E59E24] uppercase">
               {isBn ? 'ভর্তি ও এনকোয়ারি' : 'Admissions Open'}
             </span>
           </div>
-          <h2 className="text-3xl sm:text-4xl lg:text-5xl font-extrabold text-white tracking-tight leading-tight font-condensed">
+          <h2 className="text-2xl sm:text-4xl lg:text-5xl font-extrabold text-white tracking-tight leading-tight font-condensed">
             {isBn ? 'আপনার দক্ষতাকে কর্মক্ষেত্রে প্রয়োগ করতে প্রস্তুত?' : 'Ready to put your skills to work?'}
           </h2>
-          <p className="text-sm sm:text-base text-slate-300 mt-3 font-normal leading-relaxed max-w-2xl">
+          <p className="text-xs sm:text-base text-slate-300 mt-1.5 sm:mt-3 font-normal leading-relaxed max-w-2xl">
             {isBn
               ? 'আপনি কোন ট্রেড শিখতে চান তা আমাদের জানান। আপনার তথ্যের ভিত্তিতে সরাসরি হোয়াটসঅ্যাপে প্রিফিল্ড মেসেজ প্রস্তুত হবে। আপনি সরাসরি কল বা সেন্টারে এসেও সাক্ষাৎ করতে পারেন।'
               : 'Tell us what you want to learn. WhatsApp will open a prefilled message for you to review before sending. You can also call or chat directly.'}
@@ -103,30 +103,30 @@ export const InquiryForm: React.FC<InquiryFormProps> = ({
         </div>
 
         {/* 2-Column Split: Direct Action Cards on Left, Form Card on Right */}
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 items-start">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 sm:gap-10 items-start">
           
           {/* Left Column: Direct Action Hub */}
-          <div className="lg:col-span-5 space-y-4">
+          <div className="lg:col-span-5 space-y-2.5 sm:space-y-4">
             
             {/* Call the institute card */}
             <a
               href={`tel:${INSTITUTE_INFO.phoneCall}`}
-              className="group p-5 bg-[#0F243E]/90 hover:bg-[#142e4e] border border-slate-700/80 hover:border-[#E59E24] rounded transition-all flex items-center justify-between"
+              className="group p-3.5 sm:p-5 bg-[#0F243E]/90 hover:bg-[#142e4e] border border-slate-700/80 hover:border-[#E59E24] rounded-lg sm:rounded transition-all flex items-center justify-between"
             >
-              <div className="flex items-center gap-4">
-                <div className="w-11 h-11 rounded bg-slate-800 flex items-center justify-center shrink-0">
-                  <Phone className="w-5 h-5 text-[#E59E24]" />
+              <div className="flex items-center gap-3 sm:gap-4">
+                <div className="w-9 h-9 sm:w-11 sm:h-11 rounded-lg bg-slate-800 flex items-center justify-center shrink-0">
+                  <Phone className="w-4 h-4 sm:w-5 sm:h-5 text-[#E59E24]" />
                 </div>
                 <div>
-                  <span className="text-xs text-slate-400 block font-medium">
+                  <span className="text-[11px] sm:text-xs text-slate-400 block font-medium">
                     {isBn ? 'সরাসরি কল করুন' : 'Call the institute'}
                   </span>
-                  <span className="text-base sm:text-lg font-bold text-white font-mono tabular-nums">
+                  <span className="text-sm sm:text-lg font-bold text-white font-mono tabular-nums">
                     {INSTITUTE_INFO.phoneDisplay}
                   </span>
                 </div>
               </div>
-              <ArrowRight className="w-5 h-5 text-slate-400 group-hover:text-[#E59E24] group-hover:translate-x-1 transition-all" />
+              <ArrowRight className="w-4 h-4 sm:w-5 sm:h-5 text-slate-400 group-hover:text-[#E59E24] group-hover:translate-x-1 transition-all" />
             </a>
 
             {/* WhatsApp Card */}
@@ -134,52 +134,52 @@ export const InquiryForm: React.FC<InquiryFormProps> = ({
               href={`https://wa.me/${INSTITUTE_INFO.whatsappNumber}`}
               target="_blank"
               rel="noopener noreferrer"
-              className="group p-5 bg-[#0F243E]/90 hover:bg-[#142e4e] border border-slate-700/80 hover:border-emerald-500 rounded transition-all flex items-center justify-between"
+              className="group p-3.5 sm:p-5 bg-[#0F243E]/90 hover:bg-[#142e4e] border border-slate-700/80 hover:border-emerald-500 rounded-lg sm:rounded transition-all flex items-center justify-between"
             >
-              <div className="flex items-center gap-4">
-                <div className="w-11 h-11 rounded bg-emerald-950/60 border border-emerald-800/60 flex items-center justify-center shrink-0">
-                  <MessageSquare className="w-5 h-5 text-emerald-400" />
+              <div className="flex items-center gap-3 sm:gap-4">
+                <div className="w-9 h-9 sm:w-11 sm:h-11 rounded-lg bg-emerald-950/60 border border-emerald-800/60 flex items-center justify-center shrink-0">
+                  <MessageSquare className="w-4 h-4 sm:w-5 sm:h-5 text-emerald-400" />
                 </div>
                 <div>
-                  <span className="text-xs text-slate-400 block font-medium">
+                  <span className="text-[11px] sm:text-xs text-slate-400 block font-medium">
                     {isBn ? 'হোয়াটসঅ্যাপে চ্যাট করুন' : 'WhatsApp'}
                   </span>
-                  <span className="text-base sm:text-lg font-bold text-white font-mono tabular-nums">
+                  <span className="text-sm sm:text-lg font-bold text-white font-mono tabular-nums">
                     {INSTITUTE_INFO.phoneDisplay}
                   </span>
                 </div>
               </div>
-              <ArrowRight className="w-5 h-5 text-slate-400 group-hover:text-emerald-400 group-hover:translate-x-1 transition-all" />
+              <ArrowRight className="w-4 h-4 sm:w-5 sm:h-5 text-slate-400 group-hover:text-emerald-400 group-hover:translate-x-1 transition-all" />
             </a>
 
             {/* Visit us card */}
-            <div className="p-6 bg-[#0F243E]/90 border border-slate-700/80 rounded space-y-3">
-              <div className="flex items-start gap-4">
-                <div className="w-11 h-11 rounded bg-slate-800 flex items-center justify-center shrink-0 mt-0.5">
-                  <MapPin className="w-5 h-5 text-[#E59E24]" />
+            <div className="p-3.5 sm:p-6 bg-[#0F243E]/90 border border-slate-700/80 rounded-lg sm:rounded space-y-2 sm:space-y-3">
+              <div className="flex items-start gap-3 sm:gap-4">
+                <div className="w-9 h-9 sm:w-11 sm:h-11 rounded-lg bg-slate-800 flex items-center justify-center shrink-0 mt-0.5">
+                  <MapPin className="w-4 h-4 sm:w-5 sm:h-5 text-[#E59E24]" />
                 </div>
                 <div>
-                  <span className="text-xs text-slate-400 font-semibold uppercase tracking-wider block mb-1">
+                  <span className="text-[10px] sm:text-xs text-slate-400 font-semibold uppercase tracking-wider block mb-0.5 sm:mb-1">
                     {isBn ? 'আমাদের সেন্টারে সরাসরি আসুন' : 'Visit us in Ashuganj'}
                   </span>
-                  <h4 className="text-base font-bold text-white leading-snug">
+                  <h4 className="text-xs sm:text-base font-bold text-white leading-snug">
                     {isBn ? INSTITUTE_INFO.addressBn : INSTITUTE_INFO.addressEn}
                   </h4>
-                  <p className="text-xs text-slate-400 mt-1">
+                  <p className="text-[11px] sm:text-xs text-slate-400 mt-0.5">
                     {isBn ? 'আশুগঞ্জ, ব্রাহ্মণবাড়িয়া, বাংলাদেশ' : 'Ashuganj, Brahmanbaria, Bangladesh'}
                   </p>
                 </div>
               </div>
 
-              <div className="pt-3 border-t border-slate-800 flex items-center gap-2 text-xs text-slate-400">
-                <Clock className="w-4 h-4 text-[#E59E24] shrink-0" />
+              <div className="pt-2 sm:pt-3 border-t border-slate-800 flex items-center gap-2 text-[10px] sm:text-xs text-slate-400">
+                <Clock className="w-3.5 h-3.5 text-[#E59E24] shrink-0" />
                 <span>{isBn ? INSTITUTE_INFO.operatingHoursBn : INSTITUTE_INFO.operatingHoursEn}</span>
               </div>
             </div>
 
             {/* BTEB & EIIN Accreditation Banner */}
-            <div className="p-5 bg-gradient-to-r from-[#0C1A2C] to-[#12233B] border border-slate-700/80 rounded flex items-center gap-4">
-              <div className="w-12 h-12 rounded-full border border-slate-600 bg-white flex items-center justify-center p-1 shrink-0 overflow-hidden shadow-xs">
+            <div className="p-3.5 sm:p-5 bg-gradient-to-r from-[#0C1A2C] to-[#12233B] border border-slate-700/80 rounded-lg sm:rounded flex items-center gap-3 sm:gap-4">
+              <div className="w-9 h-9 sm:w-12 sm:h-12 rounded-full border border-slate-600 bg-white flex items-center justify-center p-0.5 shrink-0 overflow-hidden shadow-xs">
                 <img
                   src="./assets/bteb-logo.png"
                   alt="BTEB Logo"
@@ -188,46 +188,46 @@ export const InquiryForm: React.FC<InquiryFormProps> = ({
                 />
               </div>
               <div>
-                <span className="text-[11px] font-bold text-[#E59E24] uppercase tracking-wider block">
+                <span className="text-[10px] sm:text-[11px] font-bold text-[#E59E24] uppercase tracking-wider block">
                   {isBn ? 'কারিগরি শিক্ষা বোর্ড ও EIIN অনুমোদিত' : 'BTEB Approved Institute & EIIN'}
                 </span>
-                <p className="text-xs text-slate-300">
+                <p className="text-[11px] sm:text-xs text-slate-300">
                   {isBn
-                    ? `BTEB কোড: ${INSTITUTE_INFO.btebCode} · EIIN: ${INSTITUTE_INFO.eiin}`
-                    : `BTEB Code: ${INSTITUTE_INFO.btebCode} · EIIN: ${INSTITUTE_INFO.eiin}`}
+                    ? `BTEB: ${INSTITUTE_INFO.btebCode} · EIIN: ${INSTITUTE_INFO.eiin}`
+                    : `BTEB: ${INSTITUTE_INFO.btebCode} · EIIN: ${INSTITUTE_INFO.eiin}`}
                 </p>
               </div>
             </div>
 
             {/* Our Specialties Box */}
-            <div className="p-5 bg-[#0C1A2C] border border-[#E59E24]/30 rounded space-y-3">
-              <span className="text-[11px] font-bold text-[#E59E24] uppercase tracking-wider block flex items-center gap-1.5">
+            <div className="p-3.5 sm:p-5 bg-[#0C1A2C] border border-[#E59E24]/30 rounded-lg sm:rounded space-y-2 sm:space-y-3">
+              <span className="text-[10px] sm:text-[11px] font-bold text-[#E59E24] uppercase tracking-wider block flex items-center gap-1.5">
                 <Award className="w-3.5 h-3.5" />
                 <span>{isBn ? 'আল-জাহিদ সেন্টারের ৩টি বিশেষত্ব:' : 'Our 3 Core Specialties:'}</span>
               </span>
 
-              <div className="space-y-2 text-xs text-slate-300">
-                <div className="flex items-start gap-2">
+              <div className="space-y-1.5 sm:space-y-2 text-[11px] sm:text-xs text-slate-300">
+                <div className="flex items-start gap-1.5">
                   <span className="text-[#E59E24] font-bold">✓</span>
                   <div>
-                    <strong className="text-white">{isBn ? 'অভিজ্ঞ ট্রেইনার:' : 'Experienced Trainer:'}</strong>{' '}
-                    <span>{isBn ? 'আমাদের ট্রেইনার একজন দক্ষ সুপার ডুপ্লেক্স ওয়েল্ডার (Super Duplex Welder)।' : 'Our trainer is a certified Super Duplex Welder.'}</span>
+                    <strong className="text-white">{isBn ? 'অভিজ্ঞ ট্রেইনার:' : 'Trainer:'}</strong>{' '}
+                    <span>{isBn ? 'দক্ষ সুপার ডুপ্লেক্স ওয়েল্ডার (Super Duplex Welder)।' : 'Certified Super Duplex Welder.'}</span>
                   </div>
                 </div>
 
-                <div className="flex items-start gap-2">
+                <div className="flex items-start gap-1.5">
                   <span className="text-emerald-400 font-bold">✓</span>
                   <div>
-                    <strong className="text-white">{isBn ? '১০০% মানসম্মত প্রশিক্ষণ:' : '100% Quality Standards:'}</strong>{' '}
-                    <span>{isBn ? 'কাজের গুণগত মান ও প্র্যাকটিসে শতভাগ কোয়ালিটি নিশ্চিত করা হয়।' : 'Zero compromise in quality & practical execution.'}</span>
+                    <strong className="text-white">{isBn ? '১০০% কোয়ালিটি:' : 'Quality:'}</strong>{' '}
+                    <span>{isBn ? 'কাজের মান ও প্র্যাকটিসে শতভাগ কোয়ালিটি নিশ্চিত।' : 'Zero compromise in practical quality.'}</span>
                   </div>
                 </div>
 
-                <div className="flex items-start gap-2">
+                <div className="flex items-start gap-1.5">
                   <span className="text-amber-300 font-bold">✓</span>
                   <div>
-                    <strong className="text-white">{isBn ? 'সরকারি সার্টিফিকেট:' : 'Govt. Valid Certificate:'}</strong>{' '}
-                    <span>{isBn ? 'কোর্স শেষে কারিগরি শিক্ষা বোর্ডের অধীনে সরকারি এবং ইনস্টিটিউট ভ্যালিড সনদ।' : 'Official BTEB affiliated and institute verified certificate.'}</span>
+                    <strong className="text-white">{isBn ? 'সরকারি সনদ:' : 'Certificate:'}</strong>{' '}
+                    <span>{isBn ? 'বাংলাদেশ কারিগরি শিক্ষা বোর্ডের অধীনে সরকারি সার্টিফিকেট।' : 'Official BTEB affiliated certificate.'}</span>
                   </div>
                 </div>
               </div>
@@ -237,31 +237,31 @@ export const InquiryForm: React.FC<InquiryFormProps> = ({
 
           {/* Right Column: Form Card matching exact screenshot */}
           <div className="lg:col-span-7">
-            <div className="bg-white text-slate-900 rounded-lg p-6 sm:p-9 shadow-2xl border border-slate-200">
+            <div className="bg-white text-slate-900 rounded-xl sm:rounded-lg p-4 sm:p-9 shadow-2xl border border-slate-200">
               
               {/* Form Step Header matching screenshot */}
-              <div className="flex items-center justify-between pb-4 border-b border-slate-200 mb-6">
+              <div className="flex items-center justify-between pb-3 sm:pb-4 border-b border-slate-200 mb-4 sm:mb-6">
                 <div>
-                  <span className="text-[11px] font-bold uppercase tracking-wider text-[#B45309] block mb-1">
+                  <span className="text-[10px] sm:text-[11px] font-bold uppercase tracking-wider text-[#B45309] block mb-0.5 sm:mb-1">
                     {isBn ? 'আপনার পরবর্তী পদক্ষেপ' : 'Your Next Step'}
                   </span>
-                  <h3 className="text-2xl font-extrabold text-[#0F243E] font-condensed">
+                  <h3 className="text-xl sm:text-2xl font-extrabold text-[#0F243E] font-condensed">
                     {isBn ? 'কোর্স তথ্য ও ভর্তির আবেদন' : 'Request course information'}
                   </h3>
                 </div>
                 <div className="font-mono text-xs font-bold text-slate-400">
-                  <span className="text-[#0F243E] text-base">01</span> / 04
+                  <span className="text-[#0F243E] text-sm sm:text-base">01</span> / 04
                 </div>
               </div>
 
-              <p className="text-xs sm:text-sm text-slate-600 mb-6 font-normal">
+              <p className="text-xs sm:text-sm text-slate-600 mb-4 sm:mb-6 font-normal">
                 {isBn
                   ? 'আপনার তথ্য দিয়ে সরাসরি হোয়াটসঅ্যাপে আবেদন পাঠান। আপনি সেন্ড করার আগে পুরো মেসেজটি রিভিউ করতে পারবেন।'
                   : 'Share your details to prepare an enquiry. Review the WhatsApp message before sending.'}
               </p>
 
               {/* Form Fields */}
-              <form onSubmit={handleSubmit} className="space-y-5">
+              <form onSubmit={handleSubmit} className="space-y-3.5 sm:space-y-5">
                 
                 {/* Full Name */}
                 <div>

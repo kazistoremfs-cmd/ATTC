@@ -19,7 +19,8 @@ import {
   Send,
   HelpCircle,
   ExternalLink,
-  ChevronRight
+  ChevronRight,
+  X
 } from 'lucide-react';
 import { Course, Language, InquiryFormData } from '../types/institute';
 import { INSTITUTE_INFO, COURSES } from '../data/instituteData';
@@ -30,6 +31,7 @@ interface CourseDetailPageProps {
   onBack: () => void;
   onSelectOtherCourse: (course: Course) => void;
   onSubmitInquiry: (data: InquiryFormData, tokenNumber: string) => void;
+  onToggleLang?: () => void;
 }
 
 export const CourseDetailPage: React.FC<CourseDetailPageProps> = ({
@@ -38,6 +40,7 @@ export const CourseDetailPage: React.FC<CourseDetailPageProps> = ({
   onBack,
   onSelectOtherCourse,
   onSubmitInquiry,
+  onToggleLang,
 }) => {
   const isBn = lang === 'bn';
 
@@ -54,6 +57,7 @@ export const CourseDetailPage: React.FC<CourseDetailPageProps> = ({
 
   const [formSubmitting, setFormSubmitting] = useState(false);
   const [formSubmitted, setFormSubmitted] = useState(false);
+  const [isEnrollModalOpen, setIsEnrollModalOpen] = useState(false);
   const [copiedLink, setCopiedLink] = useState(false);
   const [activeTab, setActiveTab] = useState<'syllabus' | 'equipment' | 'overseas' | 'faq'>('syllabus');
 
@@ -82,6 +86,7 @@ export const CourseDetailPage: React.FC<CourseDetailPageProps> = ({
       const randomToken = 'AZ-' + Math.floor(100000 + Math.random() * 900000);
       setFormSubmitting(false);
       setFormSubmitted(true);
+      setIsEnrollModalOpen(false);
       onSubmitInquiry(formData, randomToken);
     }, 600);
   };
@@ -91,10 +96,34 @@ export const CourseDetailPage: React.FC<CourseDetailPageProps> = ({
   return (
     <div className="min-h-screen bg-[#F8F9FA] text-slate-800 pb-20 w-full max-w-full overflow-x-hidden">
       
-      {/* Top Breadcrumb & Action Header */}
-      <div className="bg-white border-b border-slate-200 sticky top-[69px] z-30 shadow-xs">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 py-3 flex items-center justify-between gap-4">
-          <div className="flex items-center gap-3">
+      {/* Top Header & Breadcrumb (Clean single header at top-0) */}
+      <div className="bg-white border-b border-slate-200 sticky top-0 z-40 shadow-xs">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 py-3 flex items-center justify-between gap-3 sm:gap-4">
+          <div className="flex items-center gap-2 sm:gap-3">
+            {/* Institute Logo & Brand */}
+            <button
+              onClick={onBack}
+              className="flex items-center gap-2.5 shrink-0 group mr-1 text-left"
+              title={isBn ? 'মূল পাতায় ফিরে যান' : 'Back to Home'}
+            >
+              <div className="w-9 h-9 rounded-full overflow-hidden border border-slate-300 bg-white flex items-center justify-center shrink-0 shadow-xs group-hover:border-slate-800 transition-colors">
+                <img
+                  src="./assets/aistudio/ATTC_logo_1f4e0eb2.png"
+                  alt="Al-Zahid Logo"
+                  className="w-full h-full object-cover"
+                />
+              </div>
+              <div className="hidden lg:flex flex-col">
+                <span className="text-sm font-bold tracking-tight text-slate-900 uppercase font-condensed">
+                  AL-ZAHID
+                </span>
+                <span className="text-[9px] font-medium tracking-wider text-slate-500 uppercase -mt-1">
+                  {isBn ? 'টেকনিক্যাল সেন্টার' : 'Technical Center'}
+                </span>
+              </div>
+            </button>
+
+            {/* Back to courses button */}
             <button
               onClick={onBack}
               className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-bold text-slate-700 bg-slate-100 hover:bg-slate-200 rounded border border-slate-300 transition-colors"
@@ -103,7 +132,8 @@ export const CourseDetailPage: React.FC<CourseDetailPageProps> = ({
               <span>{isBn ? 'সকল কোর্সে ফিরুন' : 'Back to Courses'}</span>
             </button>
 
-            <nav className="hidden sm:flex items-center gap-1.5 text-xs text-slate-500 font-medium">
+            {/* Breadcrumb path */}
+            <nav className="hidden md:flex items-center gap-1.5 text-xs text-slate-500 font-medium">
               <button onClick={onBack} className="hover:text-slate-900 transition-colors">
                 {isBn ? 'মূল পাতা' : 'Home'}
               </button>
@@ -112,27 +142,39 @@ export const CourseDetailPage: React.FC<CourseDetailPageProps> = ({
                 {isBn ? 'কোর্সসমূহ' : 'Courses'}
               </button>
               <ChevronRight className="w-3.5 h-3.5 text-slate-400" />
-              <span className="text-slate-900 font-bold truncate max-w-[200px]">
+              <span className="text-slate-900 font-bold truncate max-w-[180px]">
                 {isBn ? course.titleBn : course.titleEn}
               </span>
             </nav>
           </div>
 
           <div className="flex items-center gap-2">
+            {/* Language Switcher */}
+            {onToggleLang && (
+              <button
+                onClick={onToggleLang}
+                className="px-2.5 py-1.5 text-xs font-bold rounded border border-slate-300 bg-slate-50 hover:bg-slate-100 text-slate-700 transition-colors flex items-center gap-1"
+                title={isBn ? 'Switch to English' : 'বাংলায় দেখুন'}
+              >
+                <Globe className="w-3.5 h-3.5 text-[#E59E24]" />
+                <span className="font-semibold">{isBn ? 'EN' : 'বাং'}</span>
+              </button>
+            )}
+
             <button
               onClick={handleShare}
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-slate-600 hover:text-slate-900 bg-white hover:bg-slate-50 rounded border border-slate-300 transition-colors"
+              className="hidden sm:inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-slate-600 hover:text-slate-900 bg-white hover:bg-slate-50 rounded border border-slate-300 transition-colors"
               title="Copy link"
             >
               {copiedLink ? (
                 <>
                   <Check className="w-3.5 h-3.5 text-emerald-600" />
-                  <span className="text-emerald-700 font-semibold">{isBn ? 'লিংক কপি হয়েছে!' : 'Copied!'}</span>
+                  <span className="text-emerald-700 font-semibold">{isBn ? 'কপি হয়েছে' : 'Copied'}</span>
                 </>
               ) : (
                 <>
                   <Share2 className="w-3.5 h-3.5 text-slate-500" />
-                  <span className="hidden sm:inline">{isBn ? 'শেয়ার' : 'Share'}</span>
+                  <span className="hidden md:inline">{isBn ? 'শেয়ার' : 'Share'}</span>
                 </>
               )}
             </button>
@@ -142,8 +184,7 @@ export const CourseDetailPage: React.FC<CourseDetailPageProps> = ({
               className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-bold text-white bg-emerald-600 hover:bg-emerald-700 rounded transition-colors shadow-xs"
             >
               <MessageSquare className="w-3.5 h-3.5" />
-              <span className="hidden sm:inline">{isBn ? 'হোয়াটসঅ্যাপ সহায়তা' : 'WhatsApp Help'}</span>
-              <span className="sm:hidden">WhatsApp</span>
+              <span className="hidden sm:inline">{isBn ? 'হোয়াটসঅ্যাপ' : 'WhatsApp'}</span>
             </button>
 
             <a
@@ -151,7 +192,7 @@ export const CourseDetailPage: React.FC<CourseDetailPageProps> = ({
               className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-bold text-slate-950 bg-[#E59E24] hover:bg-[#D97706] rounded transition-colors shadow-xs"
             >
               <Phone className="w-3.5 h-3.5" />
-              <span className="hidden md:inline">{isBn ? `কল: ${INSTITUTE_INFO.phoneDisplay}` : `Call: ${INSTITUTE_INFO.phoneDisplay}`}</span>
+              <span className="hidden md:inline">{INSTITUTE_INFO.phoneDisplay}</span>
               <span className="md:hidden">{isBn ? 'কল' : 'Call'}</span>
             </a>
           </div>
@@ -159,102 +200,103 @@ export const CourseDetailPage: React.FC<CourseDetailPageProps> = ({
       </div>
 
       {/* Main Course Hero Banner */}
-      <section className="bg-[#0F243E] text-white pt-8 pb-12 sm:pb-16 border-b border-slate-800">
+      <section className="bg-[#0F243E] text-white pt-5 pb-8 sm:pt-8 sm:pb-16 border-b border-slate-800">
         <div className="max-w-7xl mx-auto px-4 sm:px-6">
           
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 sm:gap-8 items-start">
             
             {/* Left Column: Course Meta & Titles */}
-            <div className="lg:col-span-7 space-y-4">
-              <div className="flex flex-wrap items-center gap-2">
-                <span className="text-xs font-mono font-bold text-[#E59E24] px-2.5 py-1 bg-black/40 border border-[#E59E24]/30 rounded">
-                  TRADE #{course.number}
+            <div className="lg:col-span-7 space-y-2.5 sm:space-y-4">
+              <div className="flex flex-wrap items-center gap-1.5 sm:gap-2">
+                <span className="text-[10px] sm:text-xs font-mono font-bold text-[#E59E24] px-2 py-0.5 sm:px-2.5 sm:py-1 bg-black/40 border border-[#E59E24]/30 rounded">
+                  #{course.number}
                 </span>
-                <span className="text-xs font-medium text-slate-300 px-2.5 py-1 bg-white/10 rounded">
-                  {isBn ? 'কারিগরি শিক্ষা বোর্ড কোড: ৬৪০৩৩' : 'BTEB Code: 64033'}
+                <span className="text-[10px] sm:text-xs font-medium text-slate-300 px-2 py-0.5 sm:px-2.5 sm:py-1 bg-white/10 rounded">
+                  {isBn ? 'BTEB: ৬৪০৩৩' : 'BTEB: 64033'}
                 </span>
-                <span className="text-xs font-medium text-emerald-400 px-2.5 py-1 bg-emerald-950/60 border border-emerald-500/30 rounded flex items-center gap-1">
-                  <ShieldCheck className="w-3.5 h-3.5" />
-                  {isBn ? '১০০% প্র্যাকটিক্যাল ওয়ার্কশপ' : '100% Practical Training'}
+                <span className="text-[10px] sm:text-xs font-medium text-emerald-400 px-2 py-0.5 sm:px-2.5 sm:py-1 bg-emerald-950/60 border border-emerald-500/30 rounded flex items-center gap-1">
+                  <ShieldCheck className="w-3 h-3 sm:w-3.5 sm:h-3.5" />
+                  <span>{isBn ? '১০০% প্র্যাকটিক্যাল' : 'Practical'}</span>
                 </span>
                 {course.badgeBn && (
-                  <span className="text-xs font-bold text-slate-950 bg-[#E59E24] px-2.5 py-1 rounded">
+                  <span className="text-[10px] sm:text-xs font-bold text-slate-950 bg-[#E59E24] px-2 py-0.5 sm:px-2.5 sm:py-1 rounded">
                     {isBn ? course.badgeBn : course.badgeEn}
                   </span>
                 )}
               </div>
 
-              <h1 className="text-3xl sm:text-4xl md:text-5xl font-extrabold tracking-tight font-condensed text-white">
+              <h1 className="text-2xl sm:text-4xl md:text-5xl font-extrabold tracking-tight font-condensed text-white">
                 {isBn ? course.titleBn : course.titleEn}
               </h1>
 
-              <p className="text-lg sm:text-xl text-[#E59E24] font-medium">
+              <p className="text-sm sm:text-xl text-[#E59E24] font-medium">
                 {isBn ? course.titleEn : course.titleBn}
               </p>
 
-              <p className="text-slate-300 text-sm sm:text-base leading-relaxed max-w-2xl">
+              <p className="text-slate-300 text-xs sm:text-base leading-relaxed max-w-2xl">
                 {isBn ? course.taglineBn : course.taglineEn}
               </p>
 
-              {/* Quick Specs Grid */}
-              <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 pt-3">
-                <div className="bg-white/5 border border-white/10 p-3 rounded">
-                  <span className="text-[11px] text-slate-400 block mb-1">
+              {/* Quick Specs Grid - Minimal 2x2 on Mobile */}
+              <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 sm:gap-3 pt-1 sm:pt-3">
+                <div className="bg-white/5 border border-white/10 p-2 sm:p-3 rounded-lg sm:rounded">
+                  <span className="text-[10px] sm:text-[11px] text-slate-400 block mb-0.5 sm:mb-1">
                     {isBn ? 'কোর্স মেয়াদ' : 'Course Duration'}
                   </span>
-                  <span className="font-bold text-sm text-white flex items-center gap-1.5">
-                    <Clock className="w-4 h-4 text-[#E59E24]" />
-                    {isBn ? course.durationBn : course.durationEn}
+                  <span className="font-bold text-xs sm:text-sm text-white flex items-center gap-1 sm:gap-1.5">
+                    <Clock className="w-3.5 h-3.5 text-[#E59E24] shrink-0" />
+                    <span className="truncate">{isBn ? course.durationBn : course.durationEn}</span>
                   </span>
                 </div>
 
-                <div className="bg-white/5 border border-white/10 p-3 rounded">
-                  <span className="text-[11px] text-slate-400 block mb-1">
+                <div className="bg-white/5 border border-white/10 p-2 sm:p-3 rounded-lg sm:rounded">
+                  <span className="text-[10px] sm:text-[11px] text-slate-400 block mb-0.5 sm:mb-1">
                     {isBn ? 'প্র্যাকটিক্যাল ফ্লোর' : 'Workshop Practice'}
                   </span>
-                  <span className="font-bold text-sm text-white flex items-center gap-1.5">
-                    <Award className="w-4 h-4 text-[#E59E24]" />
-                    {course.practicalPercent}% {isBn ? 'বাস্তব কাজ' : 'Hands-on'}
+                  <span className="font-bold text-xs sm:text-sm text-white flex items-center gap-1 sm:gap-1.5">
+                    <Award className="w-3.5 h-3.5 text-[#E59E24] shrink-0" />
+                    <span>{course.practicalPercent}% {isBn ? 'হাতেকলমে' : 'Hands-on'}</span>
                   </span>
                 </div>
 
-                <div className="bg-white/5 border border-white/10 p-3 rounded">
-                  <span className="text-[11px] text-slate-400 block mb-1">
+                <div className="bg-white/5 border border-white/10 p-2 sm:p-3 rounded-lg sm:rounded">
+                  <span className="text-[10px] sm:text-[11px] text-slate-400 block mb-0.5 sm:mb-1">
                     {isBn ? 'শিক্ষাগত যোগ্যতা' : 'Eligibility'}
                   </span>
-                  <span className="font-bold text-sm text-white flex items-center gap-1.5">
-                    <BookOpen className="w-4 h-4 text-[#E59E24]" />
-                    {isBn ? '৮ম শ্রেণি / এসএসসি' : 'Class 8 / SSC'}
+                  <span className="font-bold text-xs sm:text-sm text-white flex items-center gap-1 sm:gap-1.5">
+                    <BookOpen className="w-3.5 h-3.5 text-[#E59E24] shrink-0" />
+                    <span className="truncate">{isBn ? '৮ম / এসএসসি' : 'Class 8 / SSC'}</span>
                   </span>
                 </div>
 
-                <div className="bg-white/5 border border-white/10 p-3 rounded">
-                  <span className="text-[11px] text-slate-400 block mb-1">
+                <div className="bg-white/5 border border-white/10 p-2 sm:p-3 rounded-lg sm:rounded">
+                  <span className="text-[10px] sm:text-[11px] text-slate-400 block mb-0.5 sm:mb-1">
                     {isBn ? 'হোস্টেল সুবিধা' : 'Hostel Facility'}
                   </span>
-                  <span className="font-bold text-sm text-white flex items-center gap-1.5">
-                    <Home className="w-4 h-4 text-emerald-400" />
-                    {isBn ? 'আবাসিক ব্যবস্থা আছে' : 'Available'}
+                  <span className="font-bold text-xs sm:text-sm text-slate-300 flex items-center gap-1 sm:gap-1.5">
+                    <Home className="w-3.5 h-3.5 text-amber-400 shrink-0" />
+                    <span className="truncate">{isBn ? 'অনাবাসিক' : 'Unavailable'}</span>
                   </span>
                 </div>
               </div>
 
               {/* Direct CTA Buttons */}
-              <div className="flex flex-wrap items-center gap-3 pt-2">
-                <a
-                  href="#enroll-form"
-                  className="px-5 py-2.5 bg-[#E59E24] hover:bg-[#D97706] text-slate-950 font-bold text-sm rounded shadow-md transition-all flex items-center gap-2"
+              <div className="flex items-center gap-2 sm:gap-3 pt-1 sm:pt-2">
+                <button
+                  type="button"
+                  onClick={() => setIsEnrollModalOpen(true)}
+                  className="flex-1 sm:flex-initial px-3.5 sm:px-5 py-2 sm:py-2.5 bg-[#E59E24] hover:bg-[#D97706] text-slate-950 font-bold text-xs sm:text-sm rounded shadow-md transition-all flex items-center justify-center gap-1.5 sm:gap-2 cursor-pointer active:scale-95"
                 >
-                  <Send className="w-4 h-4" />
-                  <span>{isBn ? 'ভর্তি আবেদন ও সিট বুকিং' : 'Apply for Admission'}</span>
-                </a>
+                  <Send className="w-3.5 h-3.5" />
+                  <span>{isBn ? 'ভর্তি আবেদন' : 'Apply Now'}</span>
+                </button>
 
                 <button
                   onClick={handleWhatsAppEnquiry}
-                  className="px-5 py-2.5 bg-white/10 hover:bg-white/20 text-white font-medium text-sm rounded border border-white/20 transition-all flex items-center gap-2"
+                  className="flex-1 sm:flex-initial px-3.5 sm:px-5 py-2 sm:py-2.5 bg-white/10 hover:bg-white/20 text-white font-medium text-xs sm:text-sm rounded border border-white/20 transition-all flex items-center justify-center gap-1.5 sm:gap-2"
                 >
-                  <MessageSquare className="w-4 h-4 text-emerald-400" />
-                  <span>{isBn ? 'ফি ও ব্যাচ সংক্রান্ত তথ্য' : 'Enquire Course Fees'}</span>
+                  <MessageSquare className="w-3.5 h-3.5 text-emerald-400" />
+                  <span>{isBn ? 'ফি জানুন' : 'Fees Info'}</span>
                 </button>
               </div>
 
@@ -266,7 +308,7 @@ export const CourseDetailPage: React.FC<CourseDetailPageProps> = ({
                 <img
                   src={course.image}
                   alt={isBn ? course.titleBn : course.titleEn}
-                  className="w-full aspect-[4/3] object-cover group-hover:scale-105 transition-transform duration-500"
+                  className="w-full aspect-[16/10] sm:aspect-[4/3] object-cover group-hover:scale-105 transition-transform duration-500"
                   referrerPolicy="no-referrer"
                   onError={(e) => {
                     e.currentTarget.src = './assets/images/hero_welding_sparks_1792757587259.jpg';
@@ -274,17 +316,17 @@ export const CourseDetailPage: React.FC<CourseDetailPageProps> = ({
                 />
                 <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-transparent" />
                 
-                <div className="absolute top-3 left-3 bg-black/70 backdrop-blur-xs px-2.5 py-1 rounded border border-white/20 text-[11px] font-mono text-amber-300">
+                <div className="absolute top-2 left-2 sm:top-3 sm:left-3 bg-black/70 backdrop-blur-xs px-2 py-0.5 sm:px-2.5 sm:py-1 rounded border border-white/20 text-[10px] sm:text-[11px] font-mono text-amber-300">
                   AL-ZAHID TRADE CENTER
                 </div>
 
-                <div className="absolute bottom-3 left-4 right-4 text-xs text-white">
-                  <div className="flex items-center justify-between font-semibold mb-1">
-                    <span>{isBn ? 'বাস্তব কর্মশালার সরাসরি প্রশিক্ষণ' : 'Hands-on Workshop Floor Training'}</span>
-                    <span className="text-[#E59E24]">EIIN: 135557</span>
+                <div className="absolute bottom-2 left-3 right-3 sm:bottom-3 sm:left-4 sm:right-4 text-xs text-white">
+                  <div className="flex items-center justify-between font-semibold mb-0.5 sm:mb-1">
+                    <span className="text-[11px] sm:text-xs truncate">{isBn ? 'বাস্তব কর্মশালার প্রশিক্ষণ' : 'Workshop Floor Training'}</span>
+                    <span className="text-[#E59E24] text-[10px] sm:text-xs">EIIN: 135557</span>
                   </div>
-                  <p className="text-[11px] text-slate-300">
-                    {isBn ? 'আন্তর্জাতিক স্ট্যান্ডার্ড সেফটি গিয়ার ও নিজস্ব ওয়ার্কশপ বুথ' : 'International standard safety gear & personal workshop booths'}
+                  <p className="text-[10px] sm:text-[11px] text-slate-300 truncate">
+                    {isBn ? 'আন্তর্জাতিক স্ট্যান্ডার্ড সেফটি গিয়ার ও নিজস্ব বুথ' : 'International standard safety gear & personal booths'}
                   </p>
                 </div>
               </div>
@@ -296,152 +338,155 @@ export const CourseDetailPage: React.FC<CourseDetailPageProps> = ({
       </section>
 
       {/* Main Details Body */}
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 pt-10">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 pt-5 sm:pt-10">
         
         {/* Navigation Tabs for Details Section */}
-        <div className="flex border-b border-slate-300 mb-8 overflow-x-auto gap-2 sm:gap-4">
+        <div className="flex border-b border-slate-300 mb-5 sm:mb-8 overflow-x-auto no-scrollbar gap-1 sm:gap-4 -mx-4 px-4 sm:mx-0 sm:px-0">
           <button
             onClick={() => setActiveTab('syllabus')}
-            className={`py-3 px-4 font-bold text-sm whitespace-nowrap border-b-2 transition-colors flex items-center gap-2 ${
+            className={`py-2 sm:py-3 px-2.5 sm:px-4 font-bold text-xs sm:text-sm whitespace-nowrap border-b-2 transition-colors flex items-center gap-1.5 ${
               activeTab === 'syllabus'
                 ? 'border-[#0F243E] text-[#0F243E]'
                 : 'border-transparent text-slate-500 hover:text-slate-800'
             }`}
           >
-            <BookOpen className="w-4 h-4 text-[#E59E24]" />
-            <span>{isBn ? 'সিলেবাস ও কারিকুলাম' : 'Curriculum & Syllabus'}</span>
+            <BookOpen className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-[#E59E24]" />
+            <span>{isBn ? 'সিলেবাস' : 'Curriculum'}</span>
           </button>
 
           <button
             onClick={() => setActiveTab('equipment')}
-            className={`py-3 px-4 font-bold text-sm whitespace-nowrap border-b-2 transition-colors flex items-center gap-2 ${
+            className={`py-2 sm:py-3 px-2.5 sm:px-4 font-bold text-xs sm:text-sm whitespace-nowrap border-b-2 transition-colors flex items-center gap-1.5 ${
               activeTab === 'equipment'
                 ? 'border-[#0F243E] text-[#0F243E]'
                 : 'border-transparent text-slate-500 hover:text-slate-800'
             }`}
           >
-            <Wrench className="w-4 h-4 text-[#E59E24]" />
-            <span>{isBn ? 'যন্ত্রপাতি ও ইকুইপমেন্ট' : 'Tools & Equipment'}</span>
+            <Wrench className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-[#E59E24]" />
+            <span>{isBn ? 'যন্ত্রপাতি' : 'Tools'}</span>
           </button>
 
           <button
             onClick={() => setActiveTab('overseas')}
-            className={`py-3 px-4 font-bold text-sm whitespace-nowrap border-b-2 transition-colors flex items-center gap-2 ${
+            className={`py-2 sm:py-3 px-2.5 sm:px-4 font-bold text-xs sm:text-sm whitespace-nowrap border-b-2 transition-colors flex items-center gap-1.5 ${
               activeTab === 'overseas'
                 ? 'border-[#0F243E] text-[#0F243E]'
                 : 'border-transparent text-slate-500 hover:text-slate-800'
             }`}
           >
-            <Globe className="w-4 h-4 text-[#E59E24]" />
-            <span>{isBn ? 'বিদেশে চাকরির সুযোগ ও বেতন' : 'Overseas Career & Salary'}</span>
+            <Globe className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-[#E59E24]" />
+            <span>{isBn ? 'চাকরি ও বেতন' : 'Careers'}</span>
           </button>
 
           <button
             onClick={() => setActiveTab('faq')}
-            className={`py-3 px-4 font-bold text-sm whitespace-nowrap border-b-2 transition-colors flex items-center gap-2 ${
+            className={`py-2 sm:py-3 px-2.5 sm:px-4 font-bold text-xs sm:text-sm whitespace-nowrap border-b-2 transition-colors flex items-center gap-1.5 ${
               activeTab === 'faq'
                 ? 'border-[#0F243E] text-[#0F243E]'
                 : 'border-transparent text-slate-500 hover:text-slate-800'
             }`}
           >
-            <HelpCircle className="w-4 h-4 text-[#E59E24]" />
-            <span>{isBn ? 'সচরাচর প্রশ্ন (FAQ)' : 'FAQ'}</span>
+            <HelpCircle className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-[#E59E24]" />
+            <span>{isBn ? 'প্রশ্ন (FAQ)' : 'FAQ'}</span>
           </button>
         </div>
 
         {/* Tab Content Zones */}
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 sm:gap-8 items-start">
           
           {/* Main Info Left Column (8 cols) */}
           <div className="lg:col-span-8 space-y-8">
             
-            {/* Overview Section */}
-            <div className="bg-white rounded-lg p-6 sm:p-7 border border-slate-200 shadow-xs">
-              <h2 className="text-xl font-bold text-slate-900 mb-3 flex items-center gap-2">
-                <span className="w-2 h-5 bg-[#0F243E] rounded-xs" />
-                <span>{isBn ? 'কোর্স পরিচিতি ও উদ্দেশ্য' : 'Course Overview & Objectives'}</span>
-              </h2>
-              <p className="text-slate-700 leading-relaxed text-sm sm:text-base">
-                {isBn ? course.descriptionBn : course.descriptionEn}
-              </p>
-              
-              <div className="mt-4 p-4 bg-amber-50 border border-amber-200 rounded text-xs text-amber-950 flex items-start gap-2.5">
-                <Award className="w-4 h-4 text-[#E59E24] shrink-0 mt-0.5" />
-                <div>
-                  <strong className="block font-bold">
-                    {isBn ? 'সরকারি ও আন্তর্জাতিক মানদণ্ড অনুযায়ী প্রশিক্ষণ:' : 'Training aligned with International Standards:'}
-                  </strong>
-                  <span>
-                    {isBn
-                      ? 'এই কোর্স সম্পন্ন করার পর শিক্ষার্থী সরাসরি বাংলাদেশ কারিগরি শিক্ষা বোর্ডের সনদ এবং আন্তর্জাতিক ট্রেড টেস্টে অংশ নেওয়ার যোগ্যতা অর্জন করবেন।'
-                      : 'Upon completing this trade, trainees qualify for official BTEB certification and international employer trade tests.'}
-                  </span>
-                </div>
-              </div>
-            </div>
-
-            {/* TAB: Syllabus */}
+            {/* TAB: Syllabus & Course Overview (Only shown on Button 1) */}
             {activeTab === 'syllabus' && (
-              <div className="bg-white rounded-lg p-6 sm:p-7 border border-slate-200 shadow-xs space-y-4">
-                <div className="flex items-center justify-between border-b border-slate-200 pb-3">
-                  <h2 className="text-xl font-bold text-slate-900 flex items-center gap-2">
-                    <BookOpen className="w-5 h-5 text-[#E59E24]" />
-                    <span>{isBn ? 'ধাপ অনুযায়ী বিস্তারিত সিলেবাস' : 'Step-by-Step Practical Curriculum'}</span>
+              <>
+                {/* Overview Section */}
+                <div className="bg-white rounded-lg p-6 sm:p-7 border border-slate-200 shadow-xs">
+                  <h2 className="text-xl font-bold text-slate-900 mb-3 flex items-center gap-2">
+                    <span className="w-2 h-5 bg-[#0F243E] rounded-xs" />
+                    <span>{isBn ? 'কোর্স পরিচিতি ও উদ্দেশ্য' : 'Course Overview & Objectives'}</span>
                   </h2>
-                  <span className="text-xs bg-slate-100 text-slate-600 font-semibold px-2.5 py-1 rounded">
-                    {course.practicalPercent}% {isBn ? 'বাস্তব প্র্যাকটিস' : 'Practical'}
-                  </span>
-                </div>
-
-                <p className="text-xs text-slate-500">
-                  {isBn
-                    ? 'আমাদের অভিজ্ঞ প্রশিক্ষক দ্বারা প্রতিটি শিক্ষার্থীকে ব্যক্তিগতভাবে এই বিষয়গুলো হাতে-কলমে শেখানো হয়:'
-                    : 'Each trainee is personally instructed and evaluated on the following modules:'}
-                </p>
-
-                <div className="space-y-3 pt-2">
-                  {(isBn ? course.syllabusBn : course.syllabusEn).map((topic, idx) => (
-                    <div
-                      key={idx}
-                      className="flex items-start gap-3.5 p-3.5 bg-slate-50 hover:bg-slate-100/80 rounded border border-slate-200/80 transition-colors"
-                    >
-                      <span className="w-7 h-7 rounded-full bg-[#0F243E] text-white text-xs font-bold flex items-center justify-center shrink-0">
-                        {idx + 1}
+                  <p className="text-slate-700 leading-relaxed text-sm sm:text-base">
+                    {isBn ? course.descriptionBn : course.descriptionEn}
+                  </p>
+                  
+                  <div className="mt-4 p-4 bg-amber-50 border border-amber-200 rounded text-xs text-amber-950 flex items-start gap-2.5">
+                    <Award className="w-4 h-4 text-[#E59E24] shrink-0 mt-0.5" />
+                    <div>
+                      <strong className="block font-bold">
+                        {isBn ? 'সরকারি ও আন্তর্জাতিক মানদণ্ড অনুযায়ী প্রশিক্ষণ:' : 'Training aligned with International Standards:'}
+                      </strong>
+                      <span>
+                        {isBn
+                          ? 'এই কোর্স সম্পন্ন করার পর শিক্ষার্থী সরাসরি বাংলাদেশ কারিগরি শিক্ষা বোর্ডের সনদ এবং আন্তর্জাতিক ট্রেড টেস্টে অংশ নেওয়ার যোগ্যতা অর্জন করবেন।'
+                          : 'Upon completing this trade, trainees qualify for official BTEB certification and international employer trade tests.'}
                       </span>
-                      <div>
-                        <h4 className="text-sm font-bold text-slate-900 mb-0.5">
-                          {isBn ? `মডিউল ${idx + 1}:` : `Module ${idx + 1}:`} {topic}
-                        </h4>
-                        <p className="text-xs text-slate-600">
-                          {isBn
-                            ? 'ওয়ার্কশপে বাস্তব উপাদান ও সুরক্ষাসামগ্রী নিয়ে সরাসরি অনুশীলনের মাধ্যমে দক্ষতা নিশ্চিতকরণ।'
-                            : 'Reinforced through intensive hands-on execution and instructor verification.'}
-                        </p>
-                      </div>
                     </div>
-                  ))}
+                  </div>
                 </div>
 
-                {/* Additional syllabus extra info */}
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-3">
-                  <div className="p-3 bg-emerald-50/60 border border-emerald-200 rounded text-xs text-emerald-950">
-                    <span className="font-bold block mb-1">
-                      {isBn ? '✓ ওয়ার্কশপ নিরাপত্তা ও ওএসএইচএ (OSHA)' : '✓ Workshop Safety & OSHA'}
-                    </span>
-                    <span className="text-slate-600">
-                      {isBn ? 'ব্যক্তিগত সুরক্ষা সামগ্রী (PPE) পরিধান, ফায়ার সেফটি ও বিপদ শনাক্তকরণের নিয়ম।' : 'PPE usage, fire safety protocols, and industrial hazard prevention.'}
+                {/* Step-by-Step Curriculum */}
+                <div className="bg-white rounded-lg p-6 sm:p-7 border border-slate-200 shadow-xs space-y-4">
+                  <div className="flex items-center justify-between border-b border-slate-200 pb-3">
+                    <h2 className="text-xl font-bold text-slate-900 flex items-center gap-2">
+                      <BookOpen className="w-5 h-5 text-[#E59E24]" />
+                      <span>{isBn ? 'ধাপ অনুযায়ী বিস্তারিত সিলেবাস' : 'Step-by-Step Practical Curriculum'}</span>
+                    </h2>
+                    <span className="text-xs bg-slate-100 text-slate-600 font-semibold px-2.5 py-1 rounded">
+                      {course.practicalPercent}% {isBn ? 'বাস্তব প্র্যাকটিস' : 'Practical'}
                     </span>
                   </div>
-                  <div className="p-3 bg-sky-50/60 border border-sky-200 rounded text-xs text-sky-950">
-                    <span className="font-bold block mb-1">
-                      {isBn ? '✓ আন্তর্জাতিক ক্লায়েন্ট ট্রেড টেস্ট মহড়া' : '✓ Overseas Trade Test Rehearsal'}
-                    </span>
-                    <span className="text-slate-600">
-                      {isBn ? 'টাইম-বাউন্ড প্র্যাকটিক্যাল টেস্ট ও মেজারমেন্ট টলারেন্স অডিট।' : 'Time-bound live practical testing under simulated foreign inspector conditions.'}
-                    </span>
+
+                  <p className="text-xs text-slate-500">
+                    {isBn
+                      ? 'আমাদের অভিজ্ঞ প্রশিক্ষক দ্বারা প্রতিটি শিক্ষার্থীকে ব্যক্তিগতভাবে এই বিষয়গুলো হাতে-কলমে শেখানো হয়:'
+                      : 'Each trainee is personally instructed and evaluated on the following modules:'}
+                  </p>
+
+                  <div className="space-y-3 pt-2">
+                    {(isBn ? course.syllabusBn : course.syllabusEn).map((topic, idx) => (
+                      <div
+                        key={idx}
+                        className="flex items-start gap-3.5 p-3.5 bg-slate-50 hover:bg-slate-100/80 rounded border border-slate-200/80 transition-colors"
+                      >
+                        <span className="w-7 h-7 rounded-full bg-[#0F243E] text-white text-xs font-bold flex items-center justify-center shrink-0">
+                          {idx + 1}
+                        </span>
+                        <div>
+                          <h4 className="text-sm font-bold text-slate-900 mb-0.5">
+                            {isBn ? `মডিউল ${idx + 1}:` : `Module ${idx + 1}:`} {topic}
+                          </h4>
+                          <p className="text-xs text-slate-600">
+                            {isBn
+                              ? 'ওয়ার্কশপে বাস্তব উপাদান ও সুরক্ষাসামগ্রী নিয়ে সরাসরি অনুশীলনের মাধ্যমে দক্ষতা নিশ্চিতকরণ।'
+                              : 'Reinforced through intensive hands-on execution and instructor verification.'}
+                          </p>
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+
+                  {/* Additional syllabus extra info */}
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-3">
+                    <div className="p-3 bg-emerald-50/60 border border-emerald-200 rounded text-xs text-emerald-950">
+                      <span className="font-bold block mb-1">
+                        {isBn ? '✓ ওয়ার্কশপ নিরাপত্তা ও ওএসএইচএ (OSHA)' : '✓ Workshop Safety & OSHA'}
+                      </span>
+                      <span className="text-slate-600">
+                        {isBn ? 'ব্যক্তিগত সুরক্ষা সামগ্রী (PPE) পরিধান, ফায়ার সেফটি ও বিপদ শনাক্তকরণের নিয়ম।' : 'PPE usage, fire safety protocols, and industrial hazard prevention.'}
+                      </span>
+                    </div>
+                    <div className="p-3 bg-sky-50/60 border border-sky-200 rounded text-xs text-sky-950">
+                      <span className="font-bold block mb-1">
+                        {isBn ? '✓ আন্তর্জাতিক ক্লায়েন্ট ট্রেড টেস্ট মহড়া' : '✓ Overseas Trade Test Rehearsal'}
+                      </span>
+                      <span className="text-slate-600">
+                        {isBn ? 'টাইম-বাউন্ড প্র্যাকটিক্যাল টেস্ট ও মেজারমেন্ট টলারেন্স অডিট।' : 'Time-bound live practical testing under simulated foreign inspector conditions.'}
+                      </span>
+                    </div>
                   </div>
                 </div>
-              </div>
+              </>
             )}
 
             {/* TAB: Equipment */}
@@ -589,8 +634,8 @@ export const CourseDetailPage: React.FC<CourseDetailPageProps> = ({
                     </h4>
                     <p className="text-xs text-slate-600 leading-relaxed">
                       {isBn
-                        ? 'হ্যাঁ, আল-জাহিদ সেন্টারের ক্যাম্পাসের কাছেই সুসজ্জিত ও নিরাপদ আবাসিক হোস্টেলের সুব্যবস্থা রয়েছে।'
-                        : 'Yes, we provide secure, modern hostel lodging facilities close to the training workshops for students arriving from across the country.'}
+                        ? 'ইনস্টিটিউটের নিজস্ব কোনো হোস্টেল সুবিধা নেই (অনুপলব্ধ)। তবে দূরবর্তী শিক্ষার্থীদের সুবিধার জন্য ক্যাম্পাসের নিকটবর্তী বেসরকারি মেস বা আবাসিক লজিংয়ের দিকনির্দেশনা ও সহায়তা দেওয়া হয়।'
+                        : 'Official institute hostel facility is currently unavailable. However, our administration guides outside students with reputable nearby private rental mess and lodging references.'}
                     </p>
                   </div>
 
@@ -661,157 +706,36 @@ export const CourseDetailPage: React.FC<CourseDetailPageProps> = ({
           {/* Right Column: Admission Form & Institute Card (4 cols) */}
           <div className="lg:col-span-4 space-y-6">
             
-            {/* Direct Online Admission / Seat Booking Form */}
-            <div id="enroll-form" className="bg-white rounded-lg border-2 border-[#0F243E] p-6 shadow-md">
-              <div className="border-b border-slate-200 pb-3 mb-4">
-                <span className="text-[10px] font-bold text-[#E59E24] uppercase tracking-wider block">
-                  {isBn ? 'অনলাইন ভর্তি আবেদন' : 'Direct Admission Form'}
+            {/* Direct Online Admission / Seat Booking Trigger Card */}
+            <div id="enroll-form" className="bg-gradient-to-br from-[#0F243E] to-slate-900 text-white rounded-xl p-6 border-2 border-[#E59E24] shadow-md space-y-3.5">
+              <div className="flex items-center justify-between">
+                <span className="text-[11px] font-bold text-[#E59E24] uppercase tracking-wider font-mono flex items-center gap-1.5">
+                  <span className="w-2 h-2 rounded-full bg-[#E59E24] animate-pulse" />
+                  {isBn ? 'অনলাইন ভর্তি আবেদন' : 'Direct Admission'}
                 </span>
-                <h3 className="text-lg font-bold text-slate-900 font-condensed">
-                  {isBn ? `${course.titleBn} কোর্সে আসন সংরক্ষণ` : `Enroll for ${course.titleEn}`}
-                </h3>
-                <p className="text-xs text-slate-500 mt-1">
-                  {isBn ? 'আবেদন ফরম জমা দিয়ে তাত্ক্ষণিক কনফার্মেশন টোকেন সংগ্রহ করুন।' : 'Submit details to get instant registration voucher.'}
-                </p>
+                <span className="text-[10px] bg-[#E59E24]/20 text-[#E59E24] border border-[#E59E24]/40 px-2 py-0.5 rounded font-bold">
+                  {isBn ? 'নতুন ব্যাচ' : 'New Batch'}
+                </span>
               </div>
 
-              {formSubmitted ? (
-                <div className="text-center py-6 space-y-3">
-                  <div className="w-12 h-12 bg-emerald-100 rounded-full flex items-center justify-center mx-auto text-emerald-600">
-                    <CheckCircle2 className="w-7 h-7" />
-                  </div>
-                  <h4 className="text-base font-bold text-slate-900">
-                    {isBn ? 'আবেদন সফলভাবে গৃহীত হয়েছে!' : 'Application Submitted!'}
-                  </h4>
-                  <p className="text-xs text-slate-600">
-                    {isBn
-                      ? 'আপনার টোকেন ভাউচার স্ক্রিনে প্রদর্শিত হয়েছে। আমাদের ভর্তি অফিসার শীঘ্রই যোগাযোগ করবেন।'
-                      : 'Your token voucher has been generated. Our admission officer will reach out soon.'}
-                  </p>
-                  <button
-                    onClick={() => setFormSubmitted(false)}
-                    className="text-xs text-[#0F243E] font-semibold underline hover:no-underline"
-                  >
-                    {isBn ? 'আরেকটি আবেদন করুন' : 'Submit another inquiry'}
-                  </button>
-                </div>
-              ) : (
-                <form onSubmit={handleFormSubmit} className="space-y-3 text-xs">
-                  <div>
-                    <label className="block font-semibold text-slate-700 mb-1">
-                      {isBn ? 'আপনার পূর্ণ নাম *' : 'Full Name *'}
-                    </label>
-                    <input
-                      type="text"
-                      required
-                      value={formData.fullName}
-                      onChange={(e) => setFormData({ ...formData, fullName: e.target.value })}
-                      placeholder={isBn ? 'উদাঃ মোঃ আব্দুল্লাহ' : 'e.g. Md. Abdullah'}
-                      className="w-full px-3 py-2 text-xs border border-slate-300 rounded focus:border-[#0F243E] focus:outline-hidden"
-                    />
-                  </div>
+              <h3 className="text-xl font-bold font-condensed text-white">
+                {isBn ? `${course.titleBn} কোর্সে ভর্তি আবেদন` : `Enroll for ${course.titleEn}`}
+              </h3>
 
-                  <div>
-                    <label className="block font-semibold text-slate-700 mb-1">
-                      {isBn ? 'মোবাইল নম্বর *' : 'Phone Number *'}
-                    </label>
-                    <input
-                      type="tel"
-                      required
-                      value={formData.phoneNumber}
-                      onChange={(e) => setFormData({ ...formData, phoneNumber: e.target.value })}
-                      placeholder="01XXXXXXXXX"
-                      className="w-full px-3 py-2 text-xs border border-slate-300 rounded focus:border-[#0F243E] focus:outline-hidden"
-                    />
-                  </div>
+              <p className="text-xs text-slate-300 leading-relaxed">
+                {isBn
+                  ? 'অনলাইনে আবেদন ফরম পূরণ করে আপনার আসন নিশ্চিত করুন এবং তাত্ক্ষণিক ডিজিটাল ভাউচার টোকেন সংগ্রহ করুন।'
+                  : 'Submit details online to reserve your seat and receive an instant admission voucher token.'}
+              </p>
 
-                  <div>
-                    <label className="block font-semibold text-slate-700 mb-1">
-                      {isBn ? 'জেলা / বর্তমান ঠিকানা *' : 'District / Address *'}
-                    </label>
-                    <input
-                      type="text"
-                      required
-                      value={formData.address}
-                      onChange={(e) => setFormData({ ...formData, address: e.target.value })}
-                      placeholder={isBn ? 'উদাঃ কুমিল্লা, সিলেট, ঢাকা' : 'e.g. Cumilla, Dhaka'}
-                      className="w-full px-3 py-2 text-xs border border-slate-300 rounded focus:border-[#0F243E] focus:outline-hidden"
-                    />
-                  </div>
-
-                  <div>
-                    <label className="block font-semibold text-slate-700 mb-1">
-                      {isBn ? 'শিক্ষাগত যোগ্যতা' : 'Educational Qualification'}
-                    </label>
-                    <select
-                      value={formData.education}
-                      onChange={(e) => setFormData({ ...formData, education: e.target.value })}
-                      className="w-full px-3 py-2 text-xs border border-slate-300 rounded focus:border-[#0F243E] focus:outline-hidden bg-white"
-                    >
-                      <option value="">{isBn ? 'নির্বাচন করুন' : 'Select qualification'}</option>
-                      <option value="class8">{isBn ? '৮ম শ্রেণি পাস' : 'Class 8'}</option>
-                      <option value="ssc">{isBn ? 'এসএসসি / দাখিল' : 'SSC / Dakhil'}</option>
-                      <option value="hsc">{isBn ? 'এইচএসসি / আলিম' : 'HSC / Alim'}</option>
-                      <option value="diploma">{isBn ? 'ডিপ্লোমা ইন ইঞ্জিনিয়ারিং' : 'Diploma in Engineering'}</option>
-                      <option value="other">{isBn ? 'অন্যান্য' : 'Other'}</option>
-                    </select>
-                  </div>
-
-                  <div>
-                    <label className="block font-semibold text-slate-700 mb-1">
-                      {isBn ? 'পছন্দের ব্যাচ ও সময়সূচী' : 'Batch Preference'}
-                    </label>
-                    <div className="grid grid-cols-2 gap-2 text-[11px]">
-                      <label className="flex items-center gap-1.5 p-2 border border-slate-200 rounded cursor-pointer hover:bg-slate-50">
-                        <input
-                          type="radio"
-                          name="batch"
-                          checked={formData.batchPreference === 'regular'}
-                          onChange={() => setFormData({ ...formData, batchPreference: 'regular' })}
-                        />
-                        <span>{isBn ? 'সকাল / বিকাল' : 'Regular'}</span>
-                      </label>
-                      <label className="flex items-center gap-1.5 p-2 border border-slate-200 rounded cursor-pointer hover:bg-slate-50">
-                        <input
-                          type="radio"
-                          name="batch"
-                          checked={formData.batchPreference === 'friday'}
-                          onChange={() => setFormData({ ...formData, batchPreference: 'friday' })}
-                        />
-                        <span>{isBn ? 'শুক্রবার স্পেশাল' : 'Friday Batch'}</span>
-                      </label>
-                    </div>
-                  </div>
-
-                  <div>
-                    <label className="block font-semibold text-slate-700 mb-1">
-                      {isBn ? 'কোনো মন্তব্য বা প্রশ্ন থাকলে' : 'Any Specific Question'}
-                    </label>
-                    <textarea
-                      rows={2}
-                      value={formData.notes}
-                      onChange={(e) => setFormData({ ...formData, notes: e.target.value })}
-                      placeholder={isBn ? 'যেমন: হোস্টেলে থাকার প্রয়োজন আছে...' : 'e.g. Need hostel information...'}
-                      className="w-full px-3 py-2 text-xs border border-slate-300 rounded focus:border-[#0F243E] focus:outline-hidden"
-                    />
-                  </div>
-
-                  <button
-                    type="submit"
-                    disabled={formSubmitting}
-                    className="w-full py-2.5 px-4 bg-[#E59E24] hover:bg-[#D97706] text-slate-950 font-bold uppercase tracking-wider rounded transition-all shadow-xs flex items-center justify-center gap-2 text-xs disabled:opacity-60"
-                  >
-                    {formSubmitting ? (
-                      <span>{isBn ? 'প্রক্রিয়াধীন...' : 'Submitting...'}</span>
-                    ) : (
-                      <>
-                        <Send className="w-3.5 h-3.5" />
-                        <span>{isBn ? 'ভর্তি টোকেন তৈরি করুন' : 'Generate Admission Token'}</span>
-                      </>
-                    )}
-                  </button>
-                </form>
-              )}
+              <button
+                type="button"
+                onClick={() => setIsEnrollModalOpen(true)}
+                className="w-full py-3 px-4 bg-[#E59E24] hover:bg-[#D97706] text-slate-950 font-bold uppercase tracking-wider text-xs rounded-lg transition-all shadow-md flex items-center justify-center gap-2 active:scale-95 cursor-pointer group"
+              >
+                <Send className="w-4 h-4 group-hover:translate-x-0.5 transition-transform" />
+                <span>{isBn ? 'ভর্তি আবেদন ফরম পূরণ করুন' : 'Open Admission Form'}</span>
+              </button>
             </div>
 
             {/* Official Welding Packages & Fees Card */}
@@ -889,12 +813,12 @@ export const CourseDetailPage: React.FC<CourseDetailPageProps> = ({
                 {isBn ? 'সরাসরি হেল্পলাইন' : 'Direct Helpline'}
               </span>
               <h4 className="text-base font-bold font-condensed">
-                {isBn ? 'ভর্তি তথ্য ও হোস্টেল সম্পর্কে জানুন' : 'Talk with Admissions Counselor'}
+                {isBn ? 'ভর্তি তথ্য ও ব্যাচের সময়সূচী জানুন' : 'Talk with Admissions Counselor'}
               </h4>
               <p className="text-xs text-slate-300 leading-relaxed">
                 {isBn
-                  ? 'কোর্স ফি, ডিসকাউন্ট অফার, পরবর্তী ব্যাচের শুরুর তারিখ ও হোস্টেল সংক্রান্ত যেকোনো তথ্যে সরাসরি কল দিন:'
-                  : 'Call or WhatsApp us directly for batch starting dates, fees, and hostel arrangements.'}
+                  ? 'কোর্স ফি, ডিসকাউন্ট অফার, পরবর্তী ব্যাচের শুরুর তারিখ ও ভর্তি সংক্রান্ত যেকোনো তথ্যে সরাসরি কল দিন:'
+                  : 'Call or WhatsApp us directly for batch starting dates, fees, and admission guidance.'}
               </p>
 
               <div className="space-y-2 pt-1 text-xs">
@@ -945,6 +869,193 @@ export const CourseDetailPage: React.FC<CourseDetailPageProps> = ({
         </div>
 
       </div>
+
+      {/* Admission Form Modal Dialog (Opens upon clicking "ভর্তি আবেদন" button) */}
+      {isEnrollModalOpen && (
+        <div
+          className="fixed inset-0 z-50 bg-black/70 backdrop-blur-xs flex items-center justify-center p-4 overflow-y-auto"
+          onClick={() => setIsEnrollModalOpen(false)}
+        >
+          <div
+            className="bg-white rounded-2xl border border-slate-300 p-6 sm:p-7 shadow-2xl max-w-lg w-full relative my-8 text-slate-800 animate-in fade-in zoom-in-95 duration-150"
+            onClick={(e) => e.stopPropagation()}
+          >
+            {/* Modal Header & Close Button */}
+            <div className="flex items-start justify-between border-b border-slate-200 pb-3 mb-4">
+              <div>
+                <span className="text-[10px] font-bold text-[#E59E24] uppercase tracking-wider block font-mono">
+                  {isBn ? 'অনলাইন ভর্তি আবেদন' : 'Direct Admission Form'}
+                </span>
+                <h3 className="text-lg sm:text-xl font-bold text-slate-900 font-condensed">
+                  {isBn ? `${course.titleBn} কোর্সে আসন সংরক্ষণ` : `Enroll for ${course.titleEn}`}
+                </h3>
+                <p className="text-xs text-slate-500 mt-0.5">
+                  {isBn ? 'আবেদন ফরম জমা দিয়ে তাত্ক্ষণিক কনফার্মেশন ভাউচার টোকেন সংগ্রহ করুন।' : 'Submit details to get instant registration voucher.'}
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={() => setIsEnrollModalOpen(false)}
+                className="p-1.5 text-slate-400 hover:text-slate-700 hover:bg-slate-100 rounded-lg transition-colors ml-2 cursor-pointer"
+                aria-label="Close modal"
+              >
+                <X className="w-5 h-5" />
+              </button>
+            </div>
+
+            {formSubmitted ? (
+              <div className="text-center py-6 space-y-3">
+                <div className="w-12 h-12 bg-emerald-100 rounded-full flex items-center justify-center mx-auto text-emerald-600">
+                  <CheckCircle2 className="w-7 h-7" />
+                </div>
+                <h4 className="text-base font-bold text-slate-900">
+                  {isBn ? 'আবেদন সফলভাবে গৃহীত হয়েছে!' : 'Application Submitted!'}
+                </h4>
+                <p className="text-xs text-slate-600">
+                  {isBn
+                    ? 'আপনার টোকেন ভাউচার স্ক্রিনে প্রদর্শিত হয়েছে। আমাদের ভর্তি অফিসার শীঘ্রই যোগাযোগ করবেন।'
+                    : 'Your token voucher has been generated. Our admission officer will reach out soon.'}
+                </p>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setFormSubmitted(false);
+                    setIsEnrollModalOpen(false);
+                  }}
+                  className="px-4 py-2 bg-slate-900 text-white rounded text-xs font-bold hover:bg-slate-800 transition-colors"
+                >
+                  {isBn ? 'বন্ধ করুন' : 'Close'}
+                </button>
+              </div>
+            ) : (
+              <form onSubmit={handleFormSubmit} className="space-y-3 text-xs">
+                <div>
+                  <label className="block font-semibold text-slate-700 mb-1">
+                    {isBn ? 'আপনার পূর্ণ নাম *' : 'Full Name *'}
+                  </label>
+                  <input
+                    type="text"
+                    required
+                    value={formData.fullName}
+                    onChange={(e) => setFormData({ ...formData, fullName: e.target.value })}
+                    placeholder={isBn ? 'উদাঃ মোঃ আব্দুল্লাহ' : 'e.g. Md. Abdullah'}
+                    className="w-full px-3 py-2 text-xs border border-slate-300 rounded focus:border-[#0F243E] focus:outline-hidden"
+                  />
+                </div>
+
+                <div>
+                  <label className="block font-semibold text-slate-700 mb-1">
+                    {isBn ? 'মোবাইল নম্বর *' : 'Phone Number *'}
+                  </label>
+                  <input
+                    type="tel"
+                    required
+                    value={formData.phoneNumber}
+                    onChange={(e) => setFormData({ ...formData, phoneNumber: e.target.value })}
+                    placeholder="01XXXXXXXXX"
+                    className="w-full px-3 py-2 text-xs border border-slate-300 rounded focus:border-[#0F243E] focus:outline-hidden"
+                  />
+                </div>
+
+                <div>
+                  <label className="block font-semibold text-slate-700 mb-1">
+                    {isBn ? 'জেলা / বর্তমান ঠিকানা *' : 'District / Address *'}
+                  </label>
+                  <input
+                    type="text"
+                    required
+                    value={formData.address}
+                    onChange={(e) => setFormData({ ...formData, address: e.target.value })}
+                    placeholder={isBn ? 'উদাঃ কুমিল্লা, সিলেট, ঢাকা' : 'e.g. Cumilla, Dhaka'}
+                    className="w-full px-3 py-2 text-xs border border-slate-300 rounded focus:border-[#0F243E] focus:outline-hidden"
+                  />
+                </div>
+
+                <div>
+                  <label className="block font-semibold text-slate-700 mb-1">
+                    {isBn ? 'শিক্ষাগত যোগ্যতা' : 'Educational Qualification'}
+                  </label>
+                  <select
+                    value={formData.education}
+                    onChange={(e) => setFormData({ ...formData, education: e.target.value })}
+                    className="w-full px-3 py-2 text-xs border border-slate-300 rounded focus:border-[#0F243E] focus:outline-hidden bg-white"
+                  >
+                    <option value="">{isBn ? 'নির্বাচন করুন' : 'Select qualification'}</option>
+                    <option value="class8">{isBn ? '৮ম শ্রেণি পাস' : 'Class 8'}</option>
+                    <option value="ssc">{isBn ? 'এসএসসি / দাখিল' : 'SSC / Dakhil'}</option>
+                    <option value="hsc">{isBn ? 'এইচএসসি / আলিম' : 'HSC / Alim'}</option>
+                    <option value="diploma">{isBn ? 'ডিপ্লোমা ইন ইঞ্জিনিয়ারিং' : 'Diploma in Engineering'}</option>
+                    <option value="other">{isBn ? 'অন্যান্য' : 'Other'}</option>
+                  </select>
+                </div>
+
+                <div>
+                  <label className="block font-semibold text-slate-700 mb-1">
+                    {isBn ? 'পছন্দের ব্যাচ ও সময়সূচী' : 'Batch Preference'}
+                  </label>
+                  <div className="grid grid-cols-2 gap-2 text-[11px]">
+                    <label className="flex items-center gap-1.5 p-2 border border-slate-200 rounded cursor-pointer hover:bg-slate-50">
+                      <input
+                        type="radio"
+                        name="batch"
+                        checked={formData.batchPreference === 'regular'}
+                        onChange={() => setFormData({ ...formData, batchPreference: 'regular' })}
+                      />
+                      <span>{isBn ? 'সকাল / বিকাল' : 'Regular'}</span>
+                    </label>
+                    <label className="flex items-center gap-1.5 p-2 border border-slate-200 rounded cursor-pointer hover:bg-slate-50">
+                      <input
+                        type="radio"
+                        name="batch"
+                        checked={formData.batchPreference === 'friday'}
+                        onChange={() => setFormData({ ...formData, batchPreference: 'friday' })}
+                      />
+                      <span>{isBn ? 'শুক্রবার স্পেশাল' : 'Friday Batch'}</span>
+                    </label>
+                  </div>
+                </div>
+
+                <div>
+                  <label className="block font-semibold text-slate-700 mb-1">
+                    {isBn ? 'কোনো মন্তব্য বা প্রশ্ন থাকলে' : 'Any Specific Question'}
+                  </label>
+                  <textarea
+                    rows={2}
+                    value={formData.notes}
+                    onChange={(e) => setFormData({ ...formData, notes: e.target.value })}
+                    placeholder={isBn ? 'যেমন: ব্যাচের সময়সূচী বা ভর্তি তথ্য...' : 'e.g. Inquiring about batch timing or fees...'}
+                    className="w-full px-3 py-2 text-xs border border-slate-300 rounded focus:border-[#0F243E] focus:outline-hidden"
+                  />
+                </div>
+
+                <div className="pt-2 flex items-center justify-end gap-2.5">
+                  <button
+                    type="button"
+                    onClick={() => setIsEnrollModalOpen(false)}
+                    className="py-2.5 px-4 text-xs font-semibold text-slate-600 hover:text-slate-900 border border-slate-300 rounded hover:bg-slate-50 transition-colors cursor-pointer"
+                  >
+                    {isBn ? 'বাতিল' : 'Cancel'}
+                  </button>
+                  <button
+                    type="submit"
+                    disabled={formSubmitting}
+                    className="py-2.5 px-5 bg-[#E59E24] hover:bg-[#D97706] text-slate-950 font-bold uppercase tracking-wider rounded transition-all shadow-xs flex items-center justify-center gap-2 text-xs disabled:opacity-60 cursor-pointer"
+                  >
+                    {formSubmitting ? (
+                      <span>{isBn ? 'প্রক্রিয়াধীন...' : 'Submitting...'}</span>
+                    ) : (
+                      <>
+                        <Send className="w-3.5 h-3.5" />
+                        <span>{isBn ? 'ভর্তি টোকেন তৈরি করুন' : 'Generate Admission Token'}</span>
+                      </>
+                    )}
+                  </button>
+                </div>
+              </form>
+            )}
+          </div>
+        </div>
+      )}
 
     </div>
   );
