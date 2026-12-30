@@ -11,6 +11,7 @@ import { OverseasTradeTest } from './components/OverseasTradeTest';
 import { InquiryForm } from './components/InquiryForm';
 import { AdmissionTokenModal } from './components/AdmissionTokenModal';
 import { Footer } from './components/Footer';
+import { WeldingClickEffect } from './components/WeldingClickEffect';
 import { Course, InquiryFormData, Language } from './types/institute';
 import { COURSES } from './data/instituteData';
 
@@ -222,6 +223,9 @@ export default function App() {
           scrollToContact();
         }}
       />
+
+      {/* Global click/tap welding arc & spark burst effect */}
+      <WeldingClickEffect />
 
     </div>
   );

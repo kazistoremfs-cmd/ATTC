@@ -24,6 +24,7 @@ import {
 } from 'lucide-react';
 import { Course, Language, InquiryFormData } from '../types/institute';
 import { INSTITUTE_INFO, COURSES } from '../data/instituteData';
+import { CourseHeroAnimation } from './CourseHeroAnimation';
 
 interface CourseDetailPageProps {
   course: Course;
@@ -96,117 +97,115 @@ export const CourseDetailPage: React.FC<CourseDetailPageProps> = ({
   return (
     <div className="min-h-screen bg-[#F8F9FA] text-slate-800 pb-20 w-full max-w-full overflow-x-hidden">
       
-      {/* Top Header & Breadcrumb (Clean single header at top-0) */}
-      <div className="bg-white border-b border-slate-200 sticky top-0 z-40 shadow-xs">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 py-3 flex items-center justify-between gap-3 sm:gap-4">
-          <div className="flex items-center gap-2 sm:gap-3">
+      {/* Top Header & Breadcrumb (Minimal single header matching TopBar) */}
+      <div className="bg-white/95 backdrop-blur-md border-b border-slate-200/80 sticky top-0 z-40">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 h-14 sm:h-16 flex items-center justify-between gap-3">
+          <div className="flex items-center gap-3 min-w-0">
             {/* Institute Logo & Brand */}
             <button
+              type="button"
               onClick={onBack}
-              className="flex items-center gap-2.5 shrink-0 group mr-1 text-left"
+              className="flex items-center gap-2.5 shrink-0 group text-left cursor-pointer"
               title={isBn ? 'মূল পাতায় ফিরে যান' : 'Back to Home'}
             >
-              <div className="w-9 h-9 rounded-full overflow-hidden border border-slate-300 bg-white flex items-center justify-center shrink-0 shadow-xs group-hover:border-slate-800 transition-colors">
+              <div className="w-8 h-8 sm:w-9 sm:h-9 rounded-full overflow-hidden border border-slate-200 bg-white flex items-center justify-center shrink-0 group-hover:border-slate-800 transition-colors">
                 <img
                   src="./assets/aistudio/ATTC_logo_1f4e0eb2.png"
                   alt="Al-Zahid Logo"
                   className="w-full h-full object-cover"
                 />
               </div>
-              <div className="hidden lg:flex flex-col">
-                <span className="text-sm font-bold tracking-tight text-slate-900 uppercase font-condensed">
+              <div className="leading-none">
+                <span className="text-sm sm:text-base font-bold tracking-tight text-[#0F243E] uppercase font-condensed block">
                   AL-ZAHID
                 </span>
-                <span className="text-[9px] font-medium tracking-wider text-slate-500 uppercase -mt-1">
+                <span className="text-[10px] text-slate-500 block mt-0.5 truncate">
                   {isBn ? 'টেকনিক্যাল সেন্টার' : 'Technical Center'}
                 </span>
               </div>
             </button>
 
-            {/* Back to courses button */}
-            <button
-              onClick={onBack}
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-bold text-slate-700 bg-slate-100 hover:bg-slate-200 rounded border border-slate-300 transition-colors"
-            >
-              <ArrowLeft className="w-4 h-4 text-slate-600" />
-              <span>{isBn ? 'সকল কোর্সে ফিরুন' : 'Back to Courses'}</span>
-            </button>
-
-            {/* Breadcrumb path */}
-            <nav className="hidden md:flex items-center gap-1.5 text-xs text-slate-500 font-medium">
-              <button onClick={onBack} className="hover:text-slate-900 transition-colors">
+            {/* Breadcrumb path on tablet/desktop */}
+            <nav className="hidden md:flex items-center gap-1.5 text-xs text-slate-500 font-medium pl-3 border-l border-slate-200 min-w-0">
+              <button type="button" onClick={onBack} className="hover:text-[#0F243E] transition-colors shrink-0 cursor-pointer">
                 {isBn ? 'মূল পাতা' : 'Home'}
               </button>
-              <ChevronRight className="w-3.5 h-3.5 text-slate-400" />
-              <button onClick={onBack} className="hover:text-slate-900 transition-colors">
+              <ChevronRight className="w-3.5 h-3.5 text-slate-400 shrink-0" />
+              <button type="button" onClick={onBack} className="hover:text-[#0F243E] transition-colors shrink-0 cursor-pointer">
                 {isBn ? 'কোর্সসমূহ' : 'Courses'}
               </button>
-              <ChevronRight className="w-3.5 h-3.5 text-slate-400" />
-              <span className="text-slate-900 font-bold truncate max-w-[180px]">
+              <ChevronRight className="w-3.5 h-3.5 text-slate-400 shrink-0" />
+              <span className="text-[#0F243E] font-semibold truncate max-w-[220px]">
                 {isBn ? course.titleBn : course.titleEn}
               </span>
             </nav>
           </div>
 
-          <div className="flex items-center gap-2">
-            {/* Language Switcher */}
+          {/* Quiet utility actions */}
+          <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
             {onToggleLang && (
               <button
+                type="button"
                 onClick={onToggleLang}
-                className="px-2.5 py-1.5 text-xs font-bold rounded border border-slate-300 bg-slate-50 hover:bg-slate-100 text-slate-700 transition-colors flex items-center gap-1"
+                className="inline-flex items-center gap-1.5 px-2.5 py-1.5 text-xs font-medium text-slate-600 hover:text-[#0F243E] hover:bg-slate-100 rounded-md transition-colors cursor-pointer"
                 title={isBn ? 'Switch to English' : 'বাংলায় দেখুন'}
               >
                 <Globe className="w-3.5 h-3.5 text-[#E59E24]" />
-                <span className="font-semibold">{isBn ? 'EN' : 'বাং'}</span>
+                <span>{isBn ? 'EN' : 'বাংলা'}</span>
               </button>
             )}
 
             <button
+              type="button"
               onClick={handleShare}
-              className="hidden sm:inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-slate-600 hover:text-slate-900 bg-white hover:bg-slate-50 rounded border border-slate-300 transition-colors"
+              className="inline-flex items-center gap-1.5 px-2.5 py-1.5 text-xs font-medium text-slate-600 hover:text-[#0F243E] bg-slate-50 hover:bg-slate-100 rounded-md border border-slate-200/80 transition-colors cursor-pointer"
               title="Copy link"
             >
               {copiedLink ? (
                 <>
                   <Check className="w-3.5 h-3.5 text-emerald-600" />
-                  <span className="text-emerald-700 font-semibold">{isBn ? 'কপি হয়েছে' : 'Copied'}</span>
+                  <span className="text-emerald-700 font-semibold hidden sm:inline">{isBn ? 'কপি হয়েছে' : 'Copied'}</span>
                 </>
               ) : (
                 <>
                   <Share2 className="w-3.5 h-3.5 text-slate-500" />
-                  <span className="hidden md:inline">{isBn ? 'শেয়ার' : 'Share'}</span>
+                  <span className="hidden sm:inline">{isBn ? 'শেয়ার' : 'Share'}</span>
                 </>
               )}
             </button>
-
-            <button
-              onClick={handleWhatsAppEnquiry}
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-bold text-white bg-emerald-600 hover:bg-emerald-700 rounded transition-colors shadow-xs"
-            >
-              <MessageSquare className="w-3.5 h-3.5" />
-              <span className="hidden sm:inline">{isBn ? 'হোয়াটসঅ্যাপ' : 'WhatsApp'}</span>
-            </button>
-
-            <a
-              href={`tel:${INSTITUTE_INFO.phoneCall}`}
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-bold text-slate-950 bg-[#E59E24] hover:bg-[#D97706] rounded transition-colors shadow-xs"
-            >
-              <Phone className="w-3.5 h-3.5" />
-              <span className="hidden md:inline">{INSTITUTE_INFO.phoneDisplay}</span>
-              <span className="md:hidden">{isBn ? 'কল' : 'Call'}</span>
-            </a>
           </div>
         </div>
       </div>
 
       {/* Main Course Hero Banner */}
-      <section className="bg-[#0F243E] text-white pt-5 pb-8 sm:pt-8 sm:pb-16 border-b border-slate-800">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6">
+      <section className="relative overflow-hidden bg-[#071323] text-white pt-6 pb-9 sm:pt-12 sm:pb-16 border-b border-slate-800">
+        {/* Full course-specific live animation background */}
+        <div className="absolute inset-0 z-0 pointer-events-none">
+          <CourseHeroAnimation
+            courseId={course.id}
+            category={course.category}
+            variant="hero"
+          />
+          {/* Balanced scrim: light on mobile so full animation pops, directional on desktop so text stays crisp */}
+          <div className="absolute inset-0 bg-gradient-to-b from-[#071323]/60 via-[#071323]/30 to-[#071323]/65 lg:bg-gradient-to-r lg:from-[#071323]/88 lg:via-[#071323]/48 lg:to-[#071323]/12" />
+        </div>
+
+        <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6">
           
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 sm:gap-8 items-start">
+          <div className="max-w-2xl">
             
-            {/* Left Column: Course Meta & Titles */}
-            <div className="lg:col-span-7 space-y-2.5 sm:space-y-4">
+            {/* Course Meta & Titles */}
+            <div className="space-y-2.5 sm:space-y-4">
+              {/* Back to all courses button */}
+              <button
+                type="button"
+                onClick={onBack}
+                className="inline-flex items-center gap-1.5 text-xs font-medium text-slate-300 hover:text-white transition-colors mb-1 cursor-pointer group"
+              >
+                <ArrowLeft className="w-3.5 h-3.5 text-[#E59E24] group-hover:-translate-x-0.5 transition-transform" />
+                <span>{isBn ? 'সকল কোর্সে ফিরুন' : 'Back to Courses'}</span>
+              </button>
+
               <div className="flex flex-wrap items-center gap-1.5 sm:gap-2">
                 <span className="text-[10px] sm:text-xs font-mono font-bold text-[#E59E24] px-2 py-0.5 sm:px-2.5 sm:py-1 bg-black/40 border border-[#E59E24]/30 rounded">
                   #{course.number}
@@ -280,56 +279,36 @@ export const CourseDetailPage: React.FC<CourseDetailPageProps> = ({
                 </div>
               </div>
 
-              {/* Direct CTA Buttons */}
-              <div className="flex items-center gap-2 sm:gap-3 pt-1 sm:pt-2">
+              {/* Direct Course CTA Buttons */}
+              <div className="flex flex-wrap items-center gap-2 sm:gap-3 pt-1 sm:pt-2">
                 <button
                   type="button"
                   onClick={() => setIsEnrollModalOpen(true)}
-                  className="flex-1 sm:flex-initial px-3.5 sm:px-5 py-2 sm:py-2.5 bg-[#E59E24] hover:bg-[#D97706] text-slate-950 font-bold text-xs sm:text-sm rounded shadow-md transition-all flex items-center justify-center gap-1.5 sm:gap-2 cursor-pointer active:scale-95"
+                  className="w-full sm:w-auto px-5 py-2.5 bg-[#E59E24] hover:bg-[#D97706] text-slate-950 font-bold text-xs sm:text-sm rounded-md shadow-md transition-all flex items-center justify-center gap-2 cursor-pointer active:scale-95"
                 >
                   <Send className="w-3.5 h-3.5" />
                   <span>{isBn ? 'ভর্তি আবেদন' : 'Apply Now'}</span>
                 </button>
 
                 <button
+                  type="button"
                   onClick={handleWhatsAppEnquiry}
-                  className="flex-1 sm:flex-initial px-3.5 sm:px-5 py-2 sm:py-2.5 bg-white/10 hover:bg-white/20 text-white font-medium text-xs sm:text-sm rounded border border-white/20 transition-all flex items-center justify-center gap-1.5 sm:gap-2"
+                  className="flex-1 sm:flex-initial px-4 py-2.5 bg-emerald-600/90 hover:bg-emerald-600 text-white font-semibold text-xs sm:text-sm rounded-md transition-all flex items-center justify-center gap-1.5 cursor-pointer"
                 >
-                  <MessageSquare className="w-3.5 h-3.5 text-emerald-400" />
-                  <span>{isBn ? 'ফি জানুন' : 'Fees Info'}</span>
+                  <MessageSquare className="w-3.5 h-3.5" />
+                  <span>{isBn ? 'হোয়াটসঅ্যাপ' : 'WhatsApp'}</span>
                 </button>
+
+                <a
+                  href={`tel:${INSTITUTE_INFO.phoneCall}`}
+                  className="flex-1 sm:flex-initial px-4 py-2.5 bg-white/10 hover:bg-white/20 text-white font-semibold text-xs sm:text-sm rounded-md border border-white/20 transition-all flex items-center justify-center gap-1.5"
+                >
+                  <Phone className="w-3.5 h-3.5 text-[#E59E24]" />
+                  <span className="hidden sm:inline">{INSTITUTE_INFO.phoneDisplay}</span>
+                  <span className="sm:hidden">{isBn ? 'কল করুন' : 'Call'}</span>
+                </a>
               </div>
 
-            </div>
-
-            {/* Right Column: Hero Course Photo & Official Badge */}
-            <div className="lg:col-span-5">
-              <div className="relative rounded-lg overflow-hidden border-2 border-slate-700 shadow-2xl bg-slate-900 group">
-                <img
-                  src={course.image}
-                  alt={isBn ? course.titleBn : course.titleEn}
-                  className="w-full aspect-[16/10] sm:aspect-[4/3] object-cover group-hover:scale-105 transition-transform duration-500"
-                  referrerPolicy="no-referrer"
-                  onError={(e) => {
-                    e.currentTarget.src = './assets/images/hero_welding_sparks_1792757587259.jpg';
-                  }}
-                />
-                <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-transparent" />
-                
-                <div className="absolute top-2 left-2 sm:top-3 sm:left-3 bg-black/70 backdrop-blur-xs px-2 py-0.5 sm:px-2.5 sm:py-1 rounded border border-white/20 text-[10px] sm:text-[11px] font-mono text-amber-300">
-                  AL-ZAHID TRADE CENTER
-                </div>
-
-                <div className="absolute bottom-2 left-3 right-3 sm:bottom-3 sm:left-4 sm:right-4 text-xs text-white">
-                  <div className="flex items-center justify-between font-semibold mb-0.5 sm:mb-1">
-                    <span className="text-[11px] sm:text-xs truncate">{isBn ? 'বাস্তব কর্মশালার প্রশিক্ষণ' : 'Workshop Floor Training'}</span>
-                    <span className="text-[#E59E24] text-[10px] sm:text-xs">EIIN: 135557</span>
-                  </div>
-                  <p className="text-[10px] sm:text-[11px] text-slate-300 truncate">
-                    {isBn ? 'আন্তর্জাতিক স্ট্যান্ডার্ড সেফটি গিয়ার ও নিজস্ব বুথ' : 'International standard safety gear & personal booths'}
-                  </p>
-                </div>
-              </div>
             </div>
 
           </div>

@@ -1,7 +1,8 @@
-import React from 'react';
-import { ArrowRight, ChevronDown, CheckCircle2, ShieldCheck } from 'lucide-react';
+import React, { useEffect, useRef, useState } from 'react';
+import { ArrowRight } from 'lucide-react';
 import { Language } from '../types/institute';
-import { INSTITUTE_INFO, STATS } from '../data/instituteData';
+import { INSTITUTE_INFO, STATS, COURSES } from '../data/instituteData';
+import { CourseHeroAnimation } from './CourseHeroAnimation';
 
 interface HeroSectionProps {
   lang: Language;
@@ -9,162 +10,177 @@ interface HeroSectionProps {
   onStartTraining: () => void;
 }
 
+const SLIDE_INTERVAL_MS = 5200;
+const FADE_DURATION_MS = 450;
+
 export const HeroSection: React.FC<HeroSectionProps> = ({
   lang,
   onExploreCourses,
   onStartTraining,
 }) => {
   const isBn = lang === 'bn';
+  const [activeIndex, setActiveIndex] = useState(0);
+  const [isVisible, setIsVisible] = useState(true);
+  const fadeTimeoutRef = useRef<number | undefined>(undefined);
+
+  const clearFadeTimer = () => {
+    if (fadeTimeoutRef.current !== undefined) {
+      window.clearTimeout(fadeTimeoutRef.current);
+      fadeTimeoutRef.current = undefined;
+    }
+  };
+
+  const selectSlide = (nextIdx: number) => {
+    if (nextIdx === activeIndex) return;
+    clearFadeTimer();
+    setIsVisible(false);
+    fadeTimeoutRef.current = window.setTimeout(() => {
+      setActiveIndex(nextIdx);
+      setIsVisible(true);
+      fadeTimeoutRef.current = undefined;
+    }, 220);
+  };
+
+  useEffect(() => {
+    if (typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      return;
+    }
+
+    const slideTimer = window.setTimeout(() => {
+      setIsVisible(false);
+      clearFadeTimer();
+      fadeTimeoutRef.current = window.setTimeout(() => {
+        setActiveIndex((prev) => (prev + 1) % COURSES.length);
+        setIsVisible(true);
+        fadeTimeoutRef.current = undefined;
+      }, FADE_DURATION_MS);
+    }, SLIDE_INTERVAL_MS);
+
+    return () => {
+      window.clearTimeout(slideTimer);
+      clearFadeTimer();
+    };
+  }, [activeIndex]);
+
+  const activeCourse = COURSES[activeIndex] ?? COURSES[0];
 
   return (
-    <section className="relative bg-[#071321] text-white overflow-hidden min-h-[500px] lg:min-h-[700px] flex flex-col justify-between">
-      {/* Background Image with Cinematic Industrial Dark Scrim */}
-      <div className="absolute inset-0 z-0">
-        <img
-          src="./assets/images/hero_welding_sparks_1792757587259.jpg"
-          alt="Al-Zahid Technical Training Center Industrial Welding Practice"
-          className="w-full h-full object-cover object-center opacity-35"
-          referrerPolicy="no-referrer"
-        />
-        {/* Deep navy gradients for readability */}
-        <div className="absolute inset-0 bg-gradient-to-r from-[#071321] via-[#071321]/90 to-[#0A1A2E]/75" />
-        <div className="absolute inset-0 bg-gradient-to-t from-[#071321] via-transparent to-black/30" />
+    <section className="relative bg-[#071323] text-white overflow-hidden">
+      {/* Sequential Course Animations Background */}
+      <div className="absolute inset-0 z-0 pointer-events-none">
+        <div
+          className={`absolute inset-0 transition-opacity duration-500 ease-in-out ${
+            isVisible ? 'opacity-100' : 'opacity-0'
+          }`}
+        >
+          <CourseHeroAnimation
+            courseId={activeCourse.id}
+            category={activeCourse.category}
+            variant="hero"
+          />
+        </div>
+        {/* Balanced scrim: light on mobile so animations shine, directional on desktop for sharp text */}
+        <div className="absolute inset-0 bg-gradient-to-b from-[#071323]/62 via-[#071323]/32 to-[#071323]/68 sm:bg-gradient-to-r sm:from-[#071323]/90 sm:via-[#071323]/52 sm:to-[#071323]/14" />
       </div>
 
-      {/* Main Content Area */}
-      <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 pt-8 sm:pt-20 lg:pt-24 pb-6 sm:pb-12 w-full">
-        <div className="max-w-3xl">
-          
-          {/* Kicker with Gold Bar */}
-          <div className="flex items-center gap-2.5 mb-2.5 sm:mb-4">
-            <span className="w-6 sm:w-8 h-0.5 bg-[#E59E24]" />
-            <span className="text-[11px] sm:text-sm font-semibold tracking-widest text-[#E59E24] uppercase">
-              {isBn ? 'দক্ষতা যা গড়ে তুলবে আপনার ভবিষ্যৎ' : 'Skills that travel with you'}
+      {/* Main Content */}
+      <div className="relative z-10 max-w-6xl mx-auto px-4 sm:px-6 pt-14 sm:pt-24 pb-10 sm:pb-20">
+        <div className="max-w-2xl">
+          {/* Quiet unboxed metadata line */}
+          <p className="text-[11px] sm:text-xs text-slate-300 tracking-wide mb-4 sm:mb-5 flex flex-wrap items-center gap-x-2 gap-y-1">
+            <span className="text-[#E59E24] font-medium">
+              {isBn ? 'ভর্তি চলছে' : 'Admissions Open'}
             </span>
-          </div>
+            <span aria-hidden="true" className="text-slate-600">·</span>
+            <span>BTEB {INSTITUTE_INFO.btebCode}</span>
+            <span aria-hidden="true" className="text-slate-600">·</span>
+            <span>EIIN {INSTITUTE_INFO.eiin}</span>
+          </p>
 
-          {/* Admissions Open & Specialty Trust Indicators */}
-          <div className="flex flex-wrap items-center gap-2 mb-3.5 sm:mb-6">
-            <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 sm:px-3 sm:py-1 border border-[#E59E24]/40 bg-[#0F243E]/90 text-[#E59E24] text-[10px] sm:text-xs font-semibold uppercase tracking-wider rounded shadow-xs">
-              <span className="w-1.5 h-1.5 rounded-full bg-[#E59E24] animate-pulse" />
-              <span>{isBn ? 'নতুন ব্যাচে ভর্তি চলছে' : 'Admissions Open'}</span>
-            </div>
-
-            <div className="inline-flex items-center gap-1 px-2.5 py-0.5 sm:px-3 sm:py-1 border border-emerald-500/40 bg-emerald-950/80 text-emerald-300 text-[10px] sm:text-xs font-medium rounded shadow-xs">
-              <span className="font-bold text-white hidden sm:inline">{isBn ? 'প্রধান ট্রেইনার:' : 'Lead Trainer:'}</span>
-              <span>{isBn ? 'সুপার ডুপ্লেক্স ওয়েল্ডার' : 'Super Duplex Welder'}</span>
-            </div>
-
-            <div className="inline-flex items-center gap-1 px-2.5 py-0.5 sm:px-3 sm:py-1 border border-amber-400/40 bg-amber-950/60 text-amber-200 text-[10px] sm:text-xs font-semibold rounded shadow-xs">
-              <span>{isBn ? 'ফি ৪০,০০০৳ হতে শুরু' : 'Fees From BDT 40k'}</span>
-            </div>
-          </div>
-
-          {/* Primary Headline */}
-          <h1 className="text-2xl sm:text-5xl lg:text-6xl font-extrabold tracking-tight leading-[1.12] text-white mb-2.5 sm:mb-6 font-condensed">
+          {/* Headline */}
+          <h1 className="text-3xl sm:text-5xl lg:text-6xl font-bold tracking-tight leading-[1.12] text-white mb-4 sm:mb-5 font-condensed">
             {isBn ? (
               <>
-                আন্তর্জাতিক মানের{' '}
-                <span className="text-[#E59E24]">কারিগরী দক্ষতায়</span>{' '}
-                গড়ুন আপনার নিশ্চিত ক্যারিয়ার।
+                দক্ষ কারিগরি প্রশিক্ষণে{' '}
+                <span className="text-[#E59E24]">নিশ্চিত ক্যারিয়ার</span>
               </>
             ) : (
               <>
-                Build Your Career with{' '}
-                <span className="text-[#E59E24]">Professional</span>{' '}
-                Vocational Skills.
+                Practical skills for a{' '}
+                <span className="text-[#E59E24]">global career.</span>
               </>
             )}
           </h1>
 
-          {/* Subtitle */}
-          <p className="text-xs sm:text-base text-slate-300 mb-4 sm:mb-9 leading-relaxed max-w-2xl font-normal line-clamp-2 sm:line-clamp-none">
+          {/* Concise Subtitle */}
+          <p className="text-sm sm:text-base text-slate-300/90 mb-7 sm:mb-9 leading-relaxed max-w-xl font-normal">
             {isBn
-              ? 'বাংলাদেশ কারিগরি শিক্ষা বোর্ড (BTEB) অনুমোদিত আধুনিক ইনস্টিটিউটে সরাসরি প্র্যাকটিক্যাল ওয়েল্ডিং ও ফ্যাব্রিকেশন শিখে দেশ ও বিদেশে নিশ্চিত করুন উচ্চ আয়ের কর্মসংস্থান।'
-              : 'Practical welding and fabrication training for real opportunities at home and abroad. Hands-on workshop floor instruction backed by BTEB certification.'}
+              ? 'সরকারি কারিগরি বোর্ড অনুমোদিত ওয়েল্ডিং ও ফ্যাব্রিকেশন প্রশিক্ষণ—সুপার ডুপ্লেক্স ওয়েল্ডার ট্রেইনারের তত্ত্বাবধানে।'
+              : 'Hands-on BTEB-approved welding and fabrication training led by a certified Super Duplex Welder.'}
           </p>
 
-          {/* CTAs and BTEB Seal Block */}
-          <div className="flex flex-col sm:flex-row sm:items-center gap-2.5 sm:gap-4 pt-1 sm:pt-2">
-            
-            <div className="flex items-center gap-2.5 w-full sm:w-auto">
-              {/* Primary Action Button (Warm Gold) */}
-              <button
-                onClick={onStartTraining}
-                className="flex-1 sm:flex-initial inline-flex items-center justify-center gap-2 px-4 sm:px-7 py-2.5 sm:py-3.5 bg-[#E59E24] hover:bg-[#D97706] text-slate-950 font-bold text-xs sm:text-sm tracking-wide uppercase rounded transition-all shadow-md group"
-              >
-                <span>{isBn ? 'অনলাইনে ভর্তি হোন' : 'Start Training'}</span>
-                <ArrowRight className="w-3.5 h-3.5 text-slate-950 group-hover:translate-x-1 transition-transform" />
-              </button>
+          {/* Clean Action Row */}
+          <div className="flex items-center gap-3 sm:gap-4">
+            <button
+              type="button"
+              onClick={onStartTraining}
+              className="inline-flex items-center justify-center gap-2 px-5 sm:px-6 py-2.5 sm:py-3 bg-[#E59E24] hover:bg-[#d6911c] text-slate-950 font-semibold text-xs sm:text-sm rounded-md transition-colors cursor-pointer"
+            >
+              <span>{isBn ? 'ভর্তি আবেদন করুন' : 'Start Training'}</span>
+              <ArrowRight className="w-4 h-4" />
+            </button>
 
-              {/* Secondary Action Button (Ghost / Outline) */}
-              <button
-                onClick={onExploreCourses}
-                className="flex-1 sm:flex-initial inline-flex items-center justify-center gap-1.5 px-3.5 sm:px-6 py-2.5 sm:py-3.5 border border-slate-600 hover:border-slate-400 bg-slate-900/50 hover:bg-slate-800/60 text-slate-200 font-medium text-xs sm:text-sm rounded transition-all group"
-              >
-                <span>{isBn ? 'কোর্সসমূহ' : 'Courses'}</span>
-                <ChevronDown className="w-3.5 h-3.5 text-slate-400 group-hover:translate-y-0.5 transition-transform" />
-              </button>
-            </div>
-
-            {/* BTEB Registration & EIIN Official Stamp Box */}
-            <div className="mt-1 sm:mt-0 sm:ml-auto inline-flex items-center gap-2.5 px-3 py-1.5 sm:px-4 sm:py-2.5 bg-[#0C1A2C]/90 border border-slate-700/80 rounded">
-              <div className="w-7 h-7 sm:w-10 sm:h-10 rounded-full border border-slate-600 overflow-hidden bg-white flex items-center justify-center p-0.5 shrink-0 shadow-xs">
-                <img
-                  src="./assets/bteb-logo.png"
-                  alt="BTEB Logo"
-                  className="w-full h-full object-contain"
-                  referrerPolicy="no-referrer"
-                  onError={(e) => {
-                    const target = e.currentTarget;
-                    if (target.src !== 'https://images.seeklogo.com/logo-png/39/1/bteb-logo-png_seeklogo-391022.png') {
-                      target.src = 'https://images.seeklogo.com/logo-png/39/1/bteb-logo-png_seeklogo-391022.png';
-                    }
-                  }}
-                />
-              </div>
-              <div className="flex flex-col">
-                <span className="text-[9px] sm:text-[10px] tracking-wider text-slate-400 uppercase font-semibold flex items-center gap-1">
-                  <span>REG {INSTITUTE_INFO.btebCode}</span>
-                  <span className="text-slate-600">·</span>
-                  <span className="text-[#E59E24]">EIIN {INSTITUTE_INFO.eiin}</span>
-                </span>
-                <span className="text-xs sm:text-base font-bold text-white font-mono tracking-wider">
-                  BTEB CODE 64033
-                </span>
-              </div>
-            </div>
-
+            <button
+              type="button"
+              onClick={onExploreCourses}
+              className="inline-flex items-center justify-center px-4 sm:px-5 py-2.5 sm:py-3 text-slate-200 hover:text-white border border-white/20 hover:border-white/40 font-medium text-xs sm:text-sm rounded-md transition-colors cursor-pointer"
+            >
+              {isBn ? 'কোর্সসমূহ দেখুন' : 'View Courses'}
+            </button>
           </div>
+        </div>
 
-          {/* Quick Assurance Badges */}
-          <div className="mt-4 sm:mt-8 pt-3 sm:pt-6 border-t border-slate-800/80 flex flex-wrap items-center gap-3 sm:gap-6 text-[11px] sm:text-xs text-slate-400">
-            <span className="inline-flex items-center gap-1.5">
-              <ShieldCheck className="w-3.5 h-3.5 text-[#E59E24] shrink-0" />
-              <span>{isBn ? 'BTEB অনুমোদিত (কোড: ৬৪০৩৩)' : 'BTEB Code: 64033'}</span>
+        {/* Minimal active animation caption & thin step bars */}
+        <div className="mt-8 sm:mt-12 flex items-center justify-between gap-3">
+          <div className="flex items-center gap-2 min-w-0 text-[11px] sm:text-xs text-slate-300/90">
+            <span className="font-mono text-[#E59E24] shrink-0">
+              {String(activeIndex + 1).padStart(2, '0')}/{String(COURSES.length).padStart(2, '0')}
             </span>
-            <span className="inline-flex items-center gap-1.5">
-              <CheckCircle2 className="w-3.5 h-3.5 text-[#E59E24] shrink-0" />
-              <span>{isBn ? '৮৫-৯০% প্র্যাকটিক্যাল ল্যাব' : '85-90% Workshop Practice'}</span>
-            </span>
-            <span className="inline-flex items-center gap-1.5">
-              <CheckCircle2 className="w-3.5 h-3.5 text-[#E59E24] shrink-0" />
-              <span>{isBn ? 'ট্রেড টেস্ট সহায়তা' : 'Trade Test Prep'}</span>
+            <span className="text-slate-600" aria-hidden="true">·</span>
+            <span className={`truncate transition-opacity duration-300 ${isVisible ? 'opacity-100' : 'opacity-0'}`}>
+              {isBn ? activeCourse.titleBn : activeCourse.titleEn}
             </span>
           </div>
 
+          <div className="flex items-center gap-1 shrink-0" role="tablist" aria-label={isBn ? 'কোর্স অ্যানিমেশন নির্বাচন' : 'Select course animation'}>
+            {COURSES.map((c, idx) => (
+              <button
+                key={c.id}
+                type="button"
+                role="tab"
+                aria-selected={idx === activeIndex}
+                aria-label={isBn ? c.titleBn : c.titleEn}
+                onClick={() => selectSlide(idx)}
+                className={`h-1 rounded-full transition-all duration-300 cursor-pointer ${
+                  idx === activeIndex
+                    ? 'w-5 bg-[#E59E24]'
+                    : 'w-1.5 bg-white/25 hover:bg-white/50'
+                }`}
+              />
+            ))}
+          </div>
         </div>
       </div>
 
-      {/* KPI & Metric Strip (Minimal 4-Col Grid on Mobile) */}
-      <div className="relative z-10 bg-[#050D18] border-t border-slate-800 py-3 sm:py-5 px-3 sm:px-6">
-        <div className="max-w-7xl mx-auto grid grid-cols-4 gap-2 sm:gap-6 text-center sm:text-left">
+      {/* Minimal Metric Strip */}
+      <div className="relative z-10 border-t border-white/10">
+        <div className="max-w-6xl mx-auto px-4 sm:px-6 py-5 sm:py-6 grid grid-cols-4 gap-3 sm:gap-8">
           {STATS.map((stat, i) => (
-            <div key={i} className="flex flex-col sm:border-r sm:border-slate-800 last:border-none sm:pr-4">
-              <span className="text-base sm:text-3xl font-extrabold text-white font-mono tabular-nums tracking-tight">
+            <div key={i} className="min-w-0">
+              <span className="text-lg sm:text-2xl font-bold text-white font-mono tabular-nums block">
                 {stat.value}
               </span>
-              <span className="text-[10px] sm:text-xs text-slate-400 mt-0.5 truncate">
+              <span className="text-[10px] sm:text-xs text-slate-400 block mt-0.5 truncate">
                 {isBn ? stat.labelBn : stat.labelEn}
               </span>
             </div>
